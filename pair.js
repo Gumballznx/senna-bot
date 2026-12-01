@@ -1,3 +1,4 @@
+import { versaoSegura } from './versaoMinimaWA.js'
 import {
     makeWASocket,
     useMultiFileAuthState,
@@ -44,7 +45,8 @@ async function startPairingLoop() {
     if (isConnected) return
 
     const { state, saveCreds } = await useMultiFileAuthState(authFolder)
-    const { version } = await fetchLatestBaileysVersion()
+    const { version: versaoLista } = await fetchLatestBaileysVersion()
+    const version = versaoSegura(versaoLista)
 
     const sock = makeWASocket({
         logger: pino({ level: 'silent' }),

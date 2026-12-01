@@ -1,4 +1,5 @@
 import './config.js';
+import { versaoSegura } from './versaoMinimaWA.js'
 import { createRequire } from "module";
 import path, { join } from 'path'
 import { fileURLToPath, pathToFileURL } from 'url'
@@ -96,7 +97,8 @@ const msgRetryCounterCache = new NodeCache({ stdTTL: 1800, checkperiod: 300 })
 const userDevicesCache = new NodeCache({ stdTTL: 1800, checkperiod: 300 })
 // Cache de metadados de grupo: evita que o Baileys consulte o WhatsApp a cada envio (erro rate-overlimit)
 global.groupMetaCache = global.groupMetaCache || new NodeCache({ stdTTL: 300, checkperiod: 120, useClones: false })
-const {version} = await fetchLatestBaileysVersion()
+const {version: versaoLista} = await fetchLatestBaileysVersion()
+const version = versaoSegura(versaoLista)
 
 const connectionOptions = {
     logger: pino({ level: 'silent' }),
