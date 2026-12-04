@@ -1,8 +1,10 @@
 import { versaoSegura } from './versaoMinimaWA.js'
+import { resolveWaVersion } from './lib/waConnectionFixes.js'
 import {
     makeWASocket,
     useMultiFileAuthState,
     fetchLatestBaileysVersion,
+    fetchLatestWaWebVersion,
     makeCacheableSignalKeyStore,
     Browsers,
     DisconnectReason
@@ -45,7 +47,7 @@ async function startPairingLoop() {
     if (isConnected) return
 
     const { state, saveCreds } = await useMultiFileAuthState(authFolder)
-    const { version: versaoLista } = await fetchLatestBaileysVersion()
+    const versaoLista = await resolveWaVersion({ fetchLatestWaWebVersion, fetchLatestBaileysVersion })
     const version = versaoSegura(versaoLista)
 
     const sock = makeWASocket({

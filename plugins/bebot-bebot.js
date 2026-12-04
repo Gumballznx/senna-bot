@@ -2,9 +2,12 @@ const {
   useMultiFileAuthState,
   DisconnectReason,
   fetchLatestBaileysVersion,
+  fetchLatestWaWebVersion,
   makeCacheableSignalKeyStore,
   jidNormalizedUser
 } = await import('@whiskeysockets/baileys')
+import { resolveWaVersion } from '../lib/waConnectionFixes.js'
+import { versaoSegura } from '../versaoMinimaWA.js'
 
 import NodeCache from "node-cache"
 import crypto from "crypto"
@@ -61,7 +64,8 @@ const { state, saveCreds } = await useMultiFileAuthState(`./bebots/${authFolderB
 const msgRetryCounterCache = new NodeCache()
 const userDevicesCache = new NodeCache({ stdTTL: 0, checkperiod: 0 })
 
-const { version } = await fetchLatestBaileysVersion()
+// Sub-bots: versão ao vivo do WhatsApp Web, nunca abaixo da mínima (antes podia cair na versão recusada → 405)
+const version = versaoSegura(await resolveWaVersion({ fetchLatestWaWebVersion, fetchLatestBaileysVersion }))
 
 let phoneNumber
 try {
