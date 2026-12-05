@@ -10,9 +10,8 @@ let handler = async (m, { conn, command, args, isOwner, isROwner }) => {
 
     if (cmd === 'stopbot' || cmd === 'desligar' || cmd === 'pausar' || (cmd === 'bot' && (arg === 'off' || arg === '0' || arg === 'desligar' || arg === 'pausar'))) {
         if (!isOwner && !isROwner) return global.dfail('owner', m, conn)
-        global.opts['self'] = true
-        global.opts.self = true
         bot.self = true
+        console.log(`[self] modo privado LIGADO em ${botJid} por ${m.sender} (.${command})`)
         if (global.db && typeof global.db.write === 'function') {
             await global.db.write().catch(() => {})
         }
@@ -21,16 +20,15 @@ let handler = async (m, { conn, command, args, isOwner, isROwner }) => {
 
     if (cmd === 'startbot' || cmd === 'ligar' || (cmd === 'bot' && (arg === 'on' || arg === '1' || arg === 'ligar' || arg === 'ativar'))) {
         if (!isOwner && !isROwner) return global.dfail('owner', m, conn)
-        global.opts['self'] = false
-        global.opts.self = false
         bot.self = false
+        console.log(`[self] modo privado DESLIGADO em ${botJid} por ${m.sender} (.${command})`)
         if (global.db && typeof global.db.write === 'function') {
             await global.db.write().catch(() => {})
         }
         return m.reply('on')
     }
 
-    const isSelf = global.opts['self'] || bot.self || false
+    const isSelf = bot.self || false
     return m.reply(isSelf ? 'off' : 'on')
 }
 

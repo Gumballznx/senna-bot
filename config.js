@@ -50,6 +50,8 @@ global.fg_avatar = userCfg.avatar || 'https://raw.githubusercontent.com/fg-error
 global.id_canal = userCfg.id_canal || ''
 global.canal_log = userCfg.canal_log || ''
 global.canal_logid = userCfg.canal_logid || ''
+// padrão usado por vários plugins (o _fakeReply.js sobrescreve a cada mensagem); evita "fwc is not defined" logo após reiniciar
+global.fwc = { contextInfo: { isForwarded: false } }
 global.fg_canal = userCfg.fg_canal || ''
 global.fg_group = userCfg.fg_group || ''
 global.fg_gpnsfw = userCfg.fg_gpnsfw || ''

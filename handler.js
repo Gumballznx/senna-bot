@@ -166,10 +166,6 @@ global.db.data.licenses ||= {}
                 settings[key] = settingDefaults[key]
             }
         }
-        if (settings.self) {
-            global.opts['self'] = true
-            global.opts.self = true
-        }
     }
 
 } catch (e) {
@@ -219,7 +215,8 @@ const isPrems = isROwner || global.prems.map(v => normalize(v)).includes(sender)
         // sub-bot calado onde o bot principal está online e no grupo (evita respostas duplicadas)
         if (await subBotShouldStayQuiet(this, m.chat, isGroup)) return
 
-        if ((opts['self'] || opts.self || settings.self) && !isOwner && !isROwner) return
+        // modo privado (self): vale SÓ para este bot (cada bot/sub-bot tem o seu); antes um sub-bot calava o principal
+        if (settings.self && !isOwner && !isROwner) return
 
         // antipv: ignora o privado de quem não é dono — exceto os comandos de clone, enquanto o botclone estiver ligado
         if (antipvBlocks({ sologp: settings.sologp, isGroup, isOwner, botclone: settings.botclone, text: m.text, prefix: global.prefix })) return
@@ -655,8 +652,14 @@ if (m.isGroup && m.sender) {
     }
 }
 
+/** Modo privado (self) DESTE bot. É por bot: o do principal não afeta os sub-bots e vice-versa. */
+function isSelfMode(sock) {
+    const jid = sock?.user?.jid || (sock?.user?.id ? sock.decodeJid(sock.user.id) : '')
+    return !!(jid && global.db?.data?.settings?.[jid]?.self)
+}
+
 export async function participantsUpdate({ id, participants, action }) {
-    if (opts['self']) return
+    if (isSelfMode(this)) return
     if (global.db.data == null) await loadDatabase()
 
     let chat = global.db.data.chats[id] || {}
@@ -771,7 +774,7 @@ export async function participantsUpdate({ id, participants, action }) {
 }
 
 export async function groupsUpdate(groupsUpdate) {
-    if (opts['self'])
+    if (isSelfMode(this))
         return
     for (const groupUpdate of groupsUpdate) {
         if (groupUpdate?.id) { global.groupMetaCache?.del(groupUpdate.id); this._groupMetadataCache?.delete?.(groupUpdate.id) }
@@ -829,7 +832,7 @@ export async function deleteUpdate(update) {
             }))
         )
 
-        if ((global.opts?.['self'] || global.opts?.self || settings.self) && !isDelOwner) return
+        if (settings.self && !isDelOwner) return
         if (settings.sologp && !isGroup && !isDelOwner) return
         if (settings.solopv && isGroup) return
 

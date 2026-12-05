@@ -11,7 +11,7 @@ let handler = async (m, { conn, usedPrefix, command, args, isOwner, isAdmin, isR
   if (/^(public|publico|self)$/i.test(command)) {
     type = 'public'
     if (!args[0]) {
-      const currentSelf = global.opts['self'] || bot.self || false
+      const currentSelf = bot.self || false
       return m.reply(`🤖 *MODO PÚBLICO:*\n\n📌 *Status:* ${currentSelf ? '🔴 *Desativado (Privado / Self)*' : '🟢 *Ativado (Público)*'}\n\n*Como alterar:*\n• *${usedPrefix + command} on* -> Ativa modo público (todos podem usar)\n• *${usedPrefix + command} off* -> Ativa modo privado (apenas dono)`)
     }
     isEnable = /true|enable|(turn)?on|1/i.test(args[0] || '')
@@ -69,12 +69,11 @@ let handler = async (m, { conn, usedPrefix, command, args, isOwner, isAdmin, isR
     case 'self':
       isAll = true
       if (!isROwner && !isOwner) return global.dfail('rowner', m, conn)
-      const currentSelf = global.opts['self'] || bot.self || false
+      const currentSelf = bot.self || false
       statusMsg = checkState(!currentSelf)
       if (statusMsg) return m.reply(statusMsg.replace('neste grupo', 'no bot'))
-      global.opts['self'] = !isEnable
-      global.opts.self = !isEnable
       bot.self = !isEnable
+      console.log(`[self] modo ${isEnable ? 'público' : 'PRIVADO'} em ${botJid} por ${m.sender}`)
       if (global.db && typeof global.db.write === 'function') {
         await global.db.write().catch(() => {})
       }
