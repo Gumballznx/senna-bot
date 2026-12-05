@@ -8,6 +8,7 @@ import { resolveUserJidAliases } from './lib/banHelper.js'
 
 const { proto } = (await import('@whiskeysockets/baileys')).default
 const isNumber = x => typeof x === 'number' && !isNaN(x)
+import { nsfwBlockedText } from './lib/nsfwNotice.js'
 import { antipvBlocks } from './lib/cloneGate.js'
 
 const delay = ms => isNumber(ms) && new Promise(resolve => setTimeout(function () {
@@ -478,7 +479,7 @@ const isBotAdmin = !!bot?.admin
                 let isNsfw = plugin.nsfw || (Array.isArray(plugin.tags) && plugin.tags.some(t => ['nsfw', 'ansfw'].includes(t)))
                 if (isNsfw) {
                     if (m.isGroup && !chat?.nsfw) {
-                        this.reply(m.chat, `🚫 Este comando é classificado como +18 e está desativado neste grupo.\n\nPara liberar, um administrador deve ativar com:\n*${usedPrefix}on nsfw*`, m)
+                        this.reply(m.chat, nsfwBlockedText(usedPrefix, 'Este comando é classificado como +18 e'), m)
                         continue
                     }
                     if (!_user.registered) {

@@ -1,3 +1,4 @@
+import { nsfwBlockedText } from '../lib/nsfwNotice.js'
 import fg from 'fg-senna'
 import axios from 'axios'
 import * as cheerio from 'cheerio'
@@ -19,7 +20,7 @@ async function getXnxxDirect(url) {
 
 let handler = async (m, { conn, args, text, usedPrefix, command }) => {
     let chat = global.db.data.chats[m.chat]
-    if (!chat.nsfw) throw `🚫 El grupo no admite contenido nsfw\nUsa este grupo\n${fg_gpnsfw}\n\nSi eres admin habilita con\n*${usedPrefix}enable* nsfw`
+    if (!chat.nsfw) throw nsfwBlockedText(usedPrefix, 'O conteúdo +18 deste comando')
     let user = global.db.data.users[m.sender].age
     if (user < 17) throw `❎ Eres menor de edad! vuelve cuando tengas mas de 18`
     if (!text) throw `✳️ Ingresa lo que desea buscar`

@@ -1,7 +1,8 @@
+import { nsfwBlockedText } from '../lib/nsfwNotice.js'
 import fetch from 'node-fetch'
 let handler = async (m, { conn, usedPrefix, command }) => {
 
-	if (!global.db.data.chats[m.chat].nsfw) throw `🚫 El grupo no admite contenido nsfw\nUsa este grupo\n${fg_gpnsfw}\n\nSi eres admin habilita con\n*${usedPrefix}enable* nsfw`
+	if (!global.db.data.chats[m.chat].nsfw) throw nsfwBlockedText(usedPrefix, 'O conteúdo +18 deste comando')
    let user = global.db.data.users[m.sender].age
    if (user < 17) throw `❎ Eres menor de edad! vuelve cuando tengas mas de 18`
 

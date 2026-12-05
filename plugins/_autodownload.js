@@ -1,5 +1,6 @@
 import fg from 'fg-senna'
 import { downloadYT } from '../lib/ytHelper.js'
+import { nsfwBlockedText } from '../lib/nsfwNotice.js'
 import { sendVideoSmart } from '../lib/sendVideo.js'
 import { policyFor, diamondGate, guardConn, noDiamondsText } from '../lib/downloadPolicy.js'
 import { findCloudLink, cloudSend } from '../lib/cloud/cloudlinks.js'
@@ -59,7 +60,7 @@ async function autodl(m, { conn, isOwner, policy, tracker }) {
 
     const checkNsfwAccess = () => {
         if (m.isGroup && !chat?.nsfw) {
-            m.reply(`🚫 Downloads de conteúdo adulto (+18) estão desativados neste grupo.\n\nPara ativar, um administrador deve usar:\n*.on nsfw*`)
+            m.reply(nsfwBlockedText('.', 'Download de conteúdo adulto (+18)'))
             return false
         }
         let user = global.db.data.users[m.sender]

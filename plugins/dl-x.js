@@ -1,9 +1,10 @@
+import { nsfwBlockedText } from '../lib/nsfwNotice.js'
 import fs from 'fs'
 
 let handler = async (m, { conn, args, usedPrefix, command }) => {
     let chat = global.db.data.chats[m.chat]
     if (m.isGroup && !chat?.nsfw) {
-        throw `🚫 O conteúdo do *Twitter/X* é classificado como +18.\n\nPara liberar downloads neste grupo, um administrador deve ativar com:\n*${usedPrefix}on nsfw*`
+        throw nsfwBlockedText(usedPrefix, 'O conteúdo do *Twitter/X* é classificado como +18 e o download')
     }
     if (!args[0]) throw `📌 Exemplo :\n*${usedPrefix + command}* https://twitter.com/fernandavasro/status/1569741835555291139?t=ADxk8P3Z3prq8USIZUqXCg&s=19`
     m.react('⏳')
