@@ -25,6 +25,8 @@ export async function before(m, { conn, isOwner, isPrems }) {
 }
 
 async function autodl(m, { conn, isOwner, policy, tracker }) {
+    // _fakeReply.js só define global.fwc depois da 1ª mensagem; sem isso a 1ª após reiniciar dava "fwc is not defined"
+    const fwc = global.fwc || { contextInfo: { isForwarded: false } }
     if (m.isBaileys || m.fromMe || !m.text) return false
     if (global.db?.data?.users?.[m.sender]?.banned) return false
     let chat = global.db.data.chats[m.chat]
