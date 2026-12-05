@@ -11,6 +11,7 @@ import { versaoSegura } from '../lib/versaoMinimaWA.js'
 
 import NodeCache from "node-cache"
 import crypto from "crypto"
+import QRCode from "qrcode"
 import fs from "fs"
 import pino from "pino"
 import readline from "readline"
@@ -40,12 +41,17 @@ let handler = async (m, { conn: parent, args, usedPrefix, command, isOwner }) =>
 
 async function startBot() {
 
+// .serbot qr → conecta lendo QR code (em vez do código de pareamento)
+const wantQr = String(args[0] || '').toLowerCase() === 'qr'
+const reuseId = wantQr ? undefined : args[0]
+let qrSent = 0
+
 let authFolderB
 let nameR = `senna_${crypto.randomBytes(10).toString('base64').replace(/[^a-zA-Z]/g, '').toUpperCase().slice(0, 6)}`
 
-if (args[0] && fs.existsSync(`./bebots/${args[0]}`)) {
+if (reuseId && fs.existsSync(`./bebots/${reuseId}`)) {
 
-  authFolderB = args[0]
+  authFolderB = reuseId
 
   if (!fs.existsSync(`./bebots/${authFolderB}/creds.json`)) {
     fs.rmSync(`./bebots/${authFolderB}`, { recursive: true, force: true })
@@ -75,7 +81,7 @@ phoneNumber = await parent.getNum(m.sender)
 phoneNumber = null
 }
 
-const methodCode = !!phoneNumber || process.argv.includes("code")
+const methodCode = !wantQr && (!!phoneNumber || process.argv.includes("code"))
 
 const rl = readline.createInterface({ input: process.stdin, output: process.stdout })
 
@@ -109,7 +115,10 @@ let conn = makeWASocket(connectionOptions)
 
 if (methodCode && !conn.authState.creds.registered) {
 
-if (!phoneNumber) return
+if (!phoneNumber) {
+  await parent.reply(m.chat, `❌ Não consegui pegar o seu número para gerar o código.\n\nUse o QR code: *${usedPrefix + command} qr*`, m)
+  return
+}
 
 let cleanedNumber = phoneNumber.replace(/[^0-9]/g, "")
 
@@ -152,7 +161,15 @@ let isInit = true
 
 async function connectionUpdate(update) {
 
-const { connection, lastDisconnect, isNewLogin } = update
+const { connection, lastDisconnect, isNewLogin, qr } = update
+
+if (qr && wantQr && qrSent < 6) {
+  qrSent++
+  try {
+    const png = await QRCode.toBuffer(qr, { scale: 8, margin: 2 })
+    await parent.sendMessage(m.chat, { image: png, caption: `📷 *QR code de conexão* (${qrSent})\n\n1. Abra o WhatsApp no *outro* celular\n2. Aparelhos conectados → Conectar um aparelho\n3. Escaneie este QR\n\n⚠️ Ele expira em ~20 s; se expirar, mando outro (até 6).` }, { quoted: m })
+  } catch (e) { console.log('Erro enviando QR:', e.message) }
+}
 if (isNewLogin) conn.isInit = true
 
 const code =
@@ -192,7 +209,7 @@ let logMsg = `
 await parent.reply(canal_logid, logMsg, m, fwc)
 
 await parent.sendMessage(m.chat, {
-text: args[0]
+text: reuseId
 ? "✅ Conectado con éxito"
 : `✅ *Conectado con éxito!*
 
@@ -201,7 +218,7 @@ En unos segundos te mandaremos el *ID* para reconectarte`
 
 await sleep(5000)
 
-if (args[0]) return
+if (reuseId) return
 
 await parent.sendMessage(conn.user.jid, { text: "✅ Conectado con éxito" })
 await parent.sendMessage(conn.user.jid, {
@@ -271,7 +288,7 @@ startBot()
 
 }
 
-handler.help = ["jadibot", "botclone", "serbot"]
+handler.help = ["jadibot", "botclone", "serbot", "serbot qr"]
 handler.tags = ["bebot"]
 handler.command = ["bebot", "serbot", "jadibot", "botclone", "clonebot"]
 
