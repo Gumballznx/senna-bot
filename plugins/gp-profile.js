@@ -1,5 +1,4 @@
 import { createHash } from 'crypto'
-import PhoneNumber from 'awesome-phonenumber'
 import { xpRange } from '../lib/levelling.js'
 let handler = async (m, { conn, usedPrefix, command}) => {
 

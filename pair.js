@@ -1,14 +1,6 @@
-import { versaoSegura } from './versaoMinimaWA.js'
+import { versaoSegura } from './lib/versaoMinimaWA.js'
 import { resolveWaVersion } from './lib/waConnectionFixes.js'
-import {
-    makeWASocket,
-    useMultiFileAuthState,
-    fetchLatestBaileysVersion,
-    fetchLatestWaWebVersion,
-    makeCacheableSignalKeyStore,
-    Browsers,
-    DisconnectReason
-} from '@whiskeysockets/baileys'
+import { makeWASocket, useMultiFileAuthState, fetchLatestBaileysVersion, fetchLatestWaWebVersion, makeCacheableSignalKeyStore, Browsers } from '@whiskeysockets/baileys'
 import pino from 'pino'
 import fs from 'fs'
 import path from 'path'

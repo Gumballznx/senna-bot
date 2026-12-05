@@ -1,4 +1,3 @@
-import fetch from 'node-fetch'
 import axios from 'axios'
 let cooldown = 3600000
 let handler = async (m, { conn, usedPrefix, command }) => {

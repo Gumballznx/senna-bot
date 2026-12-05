@@ -1,9 +1,8 @@
 import { downloadYT, getYTInfo } from '../lib/ytHelper.js'
 import fs from 'fs'
 import { sendVideoSmart } from '../lib/sendVideo.js'
+import { policyFor } from '../lib/downloadPolicy.js'
 
-let free = 1000
-let prem = 2000
 
 let handler = async (m, { conn, args, usedPrefix, command, isPrems, isOwner }) => {
     if (!args || !args[0]) throw `✳️ Exemplo :\n${usedPrefix + command} https://youtu.be/YzkTFFwxtXI`
@@ -21,12 +20,13 @@ let handler = async (m, { conn, args, usedPrefix, command, isPrems, isOwner }) =
 
         if (!fs.existsSync(filePath)) throw new Error('Falha ao baixar o arquivo')
 
-        let limit = isPrems || isOwner ? prem : free
-        let isLimit = limit * 1024 * 1024 < size
+        const pol = policyFor({ isOwner, isPrems })
+        const limit = Math.round(pol.limitBytes / 1048576)
+        let isLimit = pol.limitBytes < size
 
         if (isLimit) {
             fs.unlinkSync(filePath)
-            return m.reply(`❎ *FG YTDL*\n\n▢ *⚖️ Tamanho*: ${(size / (1024 * 1024)).toFixed(2)} MB\n▢ _Supera o limite de download_ *+${limit} MB*`)
+            return m.reply(`❎ *FG YTDL*\n\n▢ *⚖️ Tamanho*: ${(size / (1024 * 1024)).toFixed(2)} MB\n▢ _Supera o limite de download_ *+${limit} MB*${pol.limitHint}`)
         }
 
         await sendVideoSmart(conn, m.chat, filePath, title + '.mp4', `≡  *FG YTDL*

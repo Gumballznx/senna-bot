@@ -1,5 +1,5 @@
 import { tmpdir } from 'os'
-import path, { join } from 'path'
+import { join } from 'path'
 import fs from 'fs'
 import { readdirSync, unlinkSync, rmSync } from 'fs'
 let handler = async (m, { conn, __dirname, args }) => {

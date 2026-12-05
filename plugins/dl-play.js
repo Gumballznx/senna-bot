@@ -1,3 +1,4 @@
+import { policyFor } from '../lib/downloadPolicy.js'
 import { searchYouTube, downloadYT } from '../lib/ytHelper.js'
 import { ytResolveSized, ytResolveBest } from '../lib/savetube.js'
 import { sendVideoSmart, VIDEO_LIMIT } from '../lib/sendVideo.js'
@@ -10,7 +11,7 @@ const execAsync = promisify(exec)
 
 let confirmation = {}
 
-let handler = async (m, { conn, args, text, usedPrefix, command }) => {
+let handler = async (m, { conn, args, text, usedPrefix, command, isOwner, isPrems }) => {
     if (!text) throw `✳️ Exemplo\n${usedPrefix + command} Lil Peep`
 
     let who = m.quoted ? m.quoted.sender : m.mentionedJid && m.mentionedJid[0] ? m.mentionedJid[0] : m.fromMe ? conn.user.jid : m.sender;
@@ -149,15 +150,11 @@ handler.before = async (m, { conn }) => {
             let resDL = await downloadYT(url, 'video', preVideo)
             let fileName = (resDL.title === 'audio_video' || resDL.title.includes('yt_')) ? (title || resDL.title || 'video') : resDL.title
             if (fs.existsSync(resDL.filePath)) {
-                let user = global.db.data.users[m.sender] || {}
-                let isPrems = user.prem
-                let isOwner = global.owner.some(([num]) => num === m.sender.split('@')[0])
-                let limit = isOwner || isPrems ? 2000 : 1000
-
-                let isLimit = limit * 1024 * 1024 < resDL.size
+                const pol = policyFor({ isOwner, isPrems })
+                let isLimit = pol.limitBytes < resDL.size
                 if (isLimit) {
                     fs.unlinkSync(resDL.filePath)
-                    return m.reply(`❎ Tamanho excedido: ${(resDL.size / (1024 * 1024)).toFixed(2)} MB`)
+                    return m.reply(`❎ Tamanho excedido: ${(resDL.size / (1024 * 1024)).toFixed(2)} MB (seu limite: ${Math.round(pol.limitBytes / 1048576)} MB).${pol.limitHint}`)
                 }
                 await sendVideoSmart(conn, m.chat, resDL.filePath, fileName + '.mp4', `≡ *FG YTDL*\n\n▢ *📌Titulo* : ${fileName}`, m)
                 try {

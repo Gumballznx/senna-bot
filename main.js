@@ -1,5 +1,5 @@
 import './config.js';
-import { versaoSegura } from './versaoMinimaWA.js'
+import { versaoSegura } from './lib/versaoMinimaWA.js'
 import { resolveWaVersion } from './lib/waConnectionFixes.js'
 import { createRequire } from "module";
 import path, { join } from 'path'
@@ -7,13 +7,12 @@ import { fileURLToPath, pathToFileURL } from 'url'
 import { platform } from 'process'
 import * as ws from 'ws';
 import chalk from 'chalk'
-import { readdirSync, statSync, unlinkSync, existsSync, readFileSync, watch, rmSync } from 'fs';
+import { readdirSync, unlinkSync, existsSync, readFileSync, watch } from 'fs'
 import yargs from 'yargs';
 import { spawn } from 'child_process';
 import lodash from 'lodash';
 import syntaxerror from 'syntax-error';
 import { tmpdir } from 'os';
-import { format } from 'util';
 
 import { makeWASocket } from './lib/simple.js'
 import { protoType, serialize } from './lib/simple.js'
@@ -22,8 +21,6 @@ import { Low, JSONFile } from 'lowdb';
 import pino from 'pino';
 import { mongoDB, mongoDBV2 } from './lib/mongoDB.js';
 import store from './lib/store.js'
-import readline from 'readline'
-
 const {
     useMultiFileAuthState,
     DisconnectReason,
@@ -33,7 +30,6 @@ const {
     jidNormalizedUser,
     Browsers
    } = await import('@whiskeysockets/baileys')
-import moment from 'moment-timezone'
 import NodeCache from 'node-cache'
 import fs from 'fs'
 import qrcode from 'qrcode'
@@ -94,7 +90,6 @@ loadDatabase()
 global.authFile = path.join(process.env.SENNA_CWD || process.cwd(), 'sessions')
 if (!fs.existsSync(global.authFile)) fs.mkdirSync(global.authFile, { recursive: true })
 const {state, saveState, saveCreds} = await useMultiFileAuthState(global.authFile)
-const msgRetryCounterMap = new Map()
 const msgRetryCounterCache = new NodeCache({ stdTTL: 1800, checkperiod: 300 })
 const userDevicesCache = new NodeCache({ stdTTL: 1800, checkperiod: 300 })
 // Cache de metadados de grupo: evita que o Baileys consulte o WhatsApp a cada envio (erro rate-overlimit)

@@ -1,4 +1,3 @@
-import fg from 'fg-senna'
 import fs from 'fs'
 
 let handler = async (m, { conn, args, usedPrefix, command }) => {

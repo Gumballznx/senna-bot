@@ -1,5 +1,4 @@
 import fetch from 'node-fetch'
-import axios from 'axios'
 import fg from "fg-senna"
 let handler = async (m, { conn, args, usedPrefix, command }) => {
 m.react(rwait)

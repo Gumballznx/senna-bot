@@ -4,7 +4,6 @@ import { fileURLToPath } from 'url'
 import path, { join } from 'path'
 import { unwatchFile, watchFile } from 'fs'
 import chalk from 'chalk'
-import fetch from 'node-fetch'
 import { resolveUserJidAliases } from './lib/banHelper.js'
 
 const { proto } = (await import('@whiskeysockets/baileys')).default

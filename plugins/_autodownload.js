@@ -1,7 +1,8 @@
 import fg from 'fg-senna'
 import { downloadYT } from '../lib/ytHelper.js'
-import { sendVideoSmart, VIDEO_LIMIT } from '../lib/sendVideo.js'
-import { findCloudLink, cloudSend } from '../lib/cloudlinks.js'
+import { sendVideoSmart } from '../lib/sendVideo.js'
+import { policyFor, diamondGate, guardConn, noDiamondsText } from '../lib/downloadPolicy.js'
+import { findCloudLink, cloudSend } from '../lib/cloud/cloudlinks.js'
 import { senaIO } from '../lib/cloudio.js'
 import fs from 'fs'
 import path from 'path'
@@ -10,7 +11,20 @@ import { promisify } from 'util'
 
 const execAsync = promisify(exec)
 
-export async function before(m, { conn, isOwner }) {
+// Regras de limite e diamantes iguais às dos comandos (lib/downloadPolicy.js).
+// Cobra DEPOIS do envio e só de quem não é premium/dono.
+export async function before(m, { conn, isOwner, isPrems }) {
+    const policy = policyFor({ isOwner, isPrems })
+    const tracker = { sent: false, gate: null }
+    const handled = await autodl(m, { conn: guardConn(conn, policy, tracker), isOwner, policy, tracker })
+    if (tracker.sent && tracker.gate) {
+        const cost = tracker.gate.charge()
+        if (cost) m.reply(`Usaste *${cost}* 💎`)
+    }
+    return handled
+}
+
+async function autodl(m, { conn, isOwner, policy, tracker }) {
     if (m.isBaileys || m.fromMe || !m.text) return false
     if (global.db?.data?.users?.[m.sender]?.banned) return false
     let chat = global.db.data.chats[m.chat]
@@ -58,9 +72,18 @@ export async function before(m, { conn, isOwner }) {
         return true
     }
 
+    // Confere os diamantes do serviço antes de baixar; guarda a cobrança para depois do envio
+    const gate = id => {
+        const g = diamondGate(id, global.db.data.users[m.sender], policy)
+        if (!g.ok) { m.reply(noDiamondsText()); return false }
+        tracker.gate = g
+        return true
+    }
+
     let found = false
 
     if (tiktokRegex.test(text)) {
+        if (!gate('tiktok')) return true
         let link = text.match(tiktokRegex)[0]
         if (/tt\.site/i.test(link)) {
             try {
@@ -139,6 +162,7 @@ export async function before(m, { conn, isOwner }) {
     }
 
     if (!found && instagramRegex.test(text)) {
+        if (!gate('instagram')) return true
         // Remove parâmetros de rastreio (?dlrf=, ?igsh=, ?utm_...) que atrapalham alguns extratores
         let link = text.match(instagramRegex)[0].split('?')[0]
         found = true
@@ -286,6 +310,7 @@ export async function before(m, { conn, isOwner }) {
     }
 
     if (!found && facebookRegex.test(text)) {
+        if (!gate('facebook')) return true
         let link = text.match(facebookRegex)[0]
         found = true
         m.react(rwait)
@@ -310,6 +335,7 @@ export async function before(m, { conn, isOwner }) {
 
     if (!found && twitterRegex.test(text)) {
         if (!checkNsfwAccess()) return true
+        if (!gate('twitter')) return true
         let link = text.match(twitterRegex)[0]
         found = true
         m.react(rwait)
@@ -427,19 +453,21 @@ export async function before(m, { conn, isOwner }) {
         const hit = findCloudLink(text)
         if (hit) {
             found = true
+            if (!gate(hit.id)) return true
             m.react(rwait)
             try {
-                await cloudSend(senaIO(conn, m), hit)
+                await cloudSend(senaIO(conn, m, policy, tracker), hit)
                 m.react(done)
             } catch (e) {
                 console.error(`AutoDL ${hit.label} Error:`, e)
                 m.react('❌')
-                m.reply(`❎ Erro ao baixar do ${hit.label}: ${e.message}`)
+                m.reply(`❎ Erro ao baixar do ${hit.label}: ${e.message}${/limite/.test(e.message) ? policy.limitHint : ''}`)
             }
         }
     }
 
     if (!found && youtubeRegex.test(text)) {
+        if (!gate('youtube')) return true
         let link = text.match(youtubeRegex)[0]
         found = true
         m.react(rwait)
@@ -470,6 +498,7 @@ export async function before(m, { conn, isOwner }) {
     }
 
     if (!found && pinterestRegex.test(text)) {
+        if (!gate('pinterest')) return true
         let link = text.match(pinterestRegex)[0]
         found = true
         m.react(rwait)
@@ -493,6 +522,7 @@ export async function before(m, { conn, isOwner }) {
     }
 
     if (!found && twitchRegex.test(text)) {
+        if (!gate('twitch')) return true
         let link = text.match(twitchRegex)[0]
         found = true
         m.react(rwait)
@@ -534,6 +564,7 @@ export async function before(m, { conn, isOwner }) {
 
     if (!found && xvideosRegex.test(text)) {
         if (!checkNsfwAccess()) return true
+        if (!gate('xvideos')) return true
         let link = text.match(xvideosRegex)[0]
         found = true
         m.react(rwait)
@@ -582,6 +613,7 @@ export async function before(m, { conn, isOwner }) {
 
     if (!found && xnxxRegex.test(text)) {
         if (!checkNsfwAccess()) return true
+        if (!gate('xnxx')) return true
         let link = text.match(xnxxRegex)[0]
         found = true
         m.react(rwait)

@@ -7,14 +7,13 @@ const {
   jidNormalizedUser
 } = await import('@whiskeysockets/baileys')
 import { resolveWaVersion } from '../lib/waConnectionFixes.js'
-import { versaoSegura } from '../versaoMinimaWA.js'
+import { versaoSegura } from '../lib/versaoMinimaWA.js'
 
 import NodeCache from "node-cache"
 import crypto from "crypto"
 import fs from "fs"
 import pino from "pino"
 import readline from "readline"
-import { Boom } from "@hapi/boom"
 import { makeWASocket } from "../lib/simple.js"
 import { cloneGateError } from "../lib/cloneGate.js"
 
@@ -24,15 +23,14 @@ let handler = async (m, { conn: parent, args, usedPrefix, command, isOwner }) =>
     const botJid = parent.user?.jid || (parent.user?.id ? parent.decodeJid(parent.user.id) : '')
     const botSettings = (botJid && global.db.data.settings[botJid]) ? global.db.data.settings[botJid] : {}
 
-    // Grátis para todos. Só exige: opção "botclone" ligada (o dono sempre pode) + limites contra abuso.
+    // Grátis para todos. Só exige: opção "botclone" ligada (o dono sempre pode) + 1 clone ativo por pessoa.
     let numeroPedido = null
     try { numeroPedido = await parent.getNum(m.sender) } catch {}
     const gateErr = cloneGateError({
         botclone: !!botSettings.botclone,
         isOwner,
         active: (global.conns || []).filter(c => c?.user),
-        number: numeroPedido,
-        maxClones: global.maxClones
+        number: numeroPedido
     })
     if (gateErr) throw gateErr
 

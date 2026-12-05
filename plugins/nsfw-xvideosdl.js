@@ -1,4 +1,3 @@
-import fetch from 'node-fetch'
 import fg from 'fg-senna'
 let handler = async (m, {conn, text, usedPrefix, command }) => {
     let chat = global.db.data.chats[m.chat]

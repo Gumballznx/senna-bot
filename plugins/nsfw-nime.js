@@ -1,5 +1,4 @@
 import fetch from 'node-fetch'
-import axios from 'axios'
 let handler = async (m, { conn, usedPrefix, command }) => {
 
 	if (!global.db.data.chats[m.chat].nsfw) throw `🚫 El grupo no admite contenido nsfw\nUsa este grupo\n${fg_gpnsfw}\n\nSi eres admin habilita con\n*${usedPrefix}enable* nsfw`
