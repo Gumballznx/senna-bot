@@ -267,6 +267,18 @@ async function connectionUpdate(update) {
   if (connection === 'open') {
     console.log('🟢 BOT CONECTADO')
 
+    // Reabre os sub-bots (clones) que já estavam conectados: um restart do Senna não derruba mais os clones
+    if (!global.__subBotsRestored) {
+      global.__subBotsRestored = true
+      setTimeout(async () => {
+        try {
+          const { restoreSubBots } = await import('./plugins/bebot-bebot.js')
+          const n = await restoreSubBots(global.conn)
+          if (n) console.log(`🤖 ${n} sub-bot(s) restaurado(s)`)
+        } catch (e) { console.error('Erro restaurando sub-bots:', e.message) }
+      }, 10000)
+    }
+
     if (global.db.data) await global.db.write().catch(console.error)
 
     try {

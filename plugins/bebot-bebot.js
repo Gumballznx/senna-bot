@@ -14,7 +14,6 @@ import crypto from "crypto"
 import QRCode from "qrcode"
 import fs from "fs"
 import pino from "pino"
-import readline from "readline"
 import { makeWASocket } from "../lib/simple.js"
 import { cloneGateError } from "../lib/cloneGate.js"
 
@@ -39,11 +38,22 @@ let handler = async (m, { conn: parent, args, usedPrefix, command, isOwner }) =>
         throw `📌 Este comando solo puede ser usado en el bot principal\n\n wa.me/${global.conn.user.jid.split`@`[0]}?text=${usedPrefix}botclone`
     }
 
-async function startBot() {
+startSubBot({ parent, m, args, usedPrefix, command })
+
+}
+
+async function startSubBot({ parent, m, args = [], usedPrefix = '.', command = 'serbot', restoreFolder = null }) {
+
+const restoring = !!restoreFolder
+const say = content => (m ? parent.sendMessage(m.chat, content, { quoted: m }).catch(e => console.log('[sub-bot] erro avisando:', e.message)) : null)
+let reconnects = 0
+let reconnectTimer = null
+let announced = false
+
 
 // .serbot qr → conecta lendo QR code (em vez do código de pareamento)
-const wantQr = String(args[0] || '').toLowerCase() === 'qr'
-const reuseId = wantQr ? undefined : args[0]
+const wantQr = !restoring && String(args[0] || '').toLowerCase() === 'qr'
+const reuseId = restoring ? restoreFolder : (wantQr ? undefined : args[0])
 let qrSent = 0
 let aborted = false
 
@@ -77,14 +87,12 @@ const version = versaoSegura(await resolveWaVersion({ fetchLatestWaWebVersion, f
 
 let phoneNumber
 try {
-phoneNumber = await parent.getNum(m.sender)
+phoneNumber = m ? await parent.getNum(m.sender) : null
 } catch {
 phoneNumber = null
 }
 
-const methodCode = !wantQr && (!!phoneNumber || process.argv.includes("code"))
-
-const rl = readline.createInterface({ input: process.stdin, output: process.stdout })
+const methodCode = !wantQr && !restoring && (!!phoneNumber || process.argv.includes("code"))
 
 const connectionOptions = {
 logger: pino({ level: "silent" }),
@@ -172,14 +180,14 @@ if (qr && wantQr) {
   if (qrSent === 1) {
     try {
       const png = await QRCode.toBuffer(qr, { scale: 8, margin: 2 })
-      await parent.sendMessage(m.chat, { image: png, caption: `📷 *QR code de conexão*\n\n1. Abra o WhatsApp no *outro* celular\n2. Aparelhos conectados → Conectar um aparelho\n3. Escaneie este QR\n\n⚠️ Ele expira em ~60 s. Se expirar, é só pedir outro com *${usedPrefix + command} qr*.` }, { quoted: m })
+      await say({ image: png, caption: `📷 *QR code de conexão*\n\n1. Abra o WhatsApp no *outro* celular\n2. Aparelhos conectados → Conectar um aparelho\n3. Escaneie este QR\n\n⚠️ Ele expira em ~60 s. Se expirar, é só pedir outro com *${usedPrefix + command} qr*.` })
     } catch (e) { console.log('Erro enviando QR:', e.message) }
   } else {
     aborted = true
     try { conn.ev.removeAllListeners() } catch {}
     try { conn.ws.close() } catch {}
     try { fs.rmSync(`./bebots/${authFolderB}`, { recursive: true, force: true }) } catch {}
-    await parent.sendMessage(m.chat, { text: `⌛ O QR code expirou.\n\nPara tentar de novo, envie *${usedPrefix + command} qr*.` }, { quoted: m })
+    await say({ text: `⌛ O QR code expirou.\n\nPara tentar de novo, envie *${usedPrefix + command} qr*.` })
     return
   }
 }
@@ -188,55 +196,86 @@ const code =
 lastDisconnect?.error?.output?.statusCode ||
 lastDisconnect?.error?.output?.payload?.statusCode
 
-if (code && code !== DisconnectReason.loggedOut && conn?.ws.socket == null) {
+if (connection === "close" && !aborted) {
 
-let i = global.conns.indexOf(conn)
-if (i < 0) return console.log(await reloadHandler(true).catch(console.error))
+  const idx = global.conns.indexOf(conn)
+  if (idx >= 0) global.conns.splice(idx, 1)
 
-delete global.conns[i]
-global.conns.splice(i, 1)
+  // Saiu da conta pelo celular: a sessão não vale mais
+  if (code === DisconnectReason.loggedOut) {
+    aborted = true
+    try { conn.ev.removeAllListeners() } catch {}
+    try { fs.rmSync(`./bebots/${authFolderB}`, { recursive: true, force: true }) } catch {}
+    await say({ text: "⛔ Este sub-bot foi desconectado do WhatsApp (aparelho removido). Para conectar de novo, envie *" + usedPrefix + command + "*." })
+    console.log(`[sub-bot ${authFolderB}] deslogado, sessão removida`)
+    return
+  }
 
-if (code === DisconnectReason.connectionClosed) {
+  // Outra sessão assumiu a conexão (440): não insiste, senão as duas ficam se derrubando
+  if (code === DisconnectReason.connectionReplaced) {
+    aborted = true
+    console.log(`[sub-bot ${authFolderB}] conexão substituída por outra sessão; parei de reconectar`)
+    return
+  }
 
-parent.sendMessage(m.chat, {
-text: "⛔ La conexión se cerró, tendrás que reconectarte Enviando o ID"
-}, { quoted: m })
-
-}
-
+  // Qualquer outra queda (rede, 408, 428, 515...): tenta de novo com espera crescente
+  if (reconnects >= 10) {
+    aborted = true
+    console.log(`[sub-bot ${authFolderB}] desisti depois de ${reconnects} tentativas`)
+    await say({ text: `⛔ O sub-bot caiu e não consegui reconectar. Envie *${usedPrefix + command} ${authFolderB}* para tentar de novo.` })
+    return
+  }
+  if (!reconnectTimer) {
+    reconnects++
+    const wait = Math.min(3000 * reconnects, 60000)
+    console.log(`[sub-bot ${authFolderB}] caiu (código ${code || '?'}); reconectando em ${wait / 1000}s (tentativa ${reconnects})`)
+    reconnectTimer = setTimeout(async () => {
+      reconnectTimer = null
+      if (aborted) return
+      try { await reloadHandler(true) } catch (e) { console.error('[sub-bot] erro reconectando:', e.message) }
+    }, wait)
+  }
 }
 
 if (connection === "open") {
 
 conn.isInit = true
-global.conns.push(conn)
+reconnects = 0
+if (!global.conns.includes(conn)) global.conns.push(conn)
 
 const numeroClone = conn.user?.id?.split(":")[0] || ''
+const jidClone = conn.user?.id ? parent.decodeJid(conn.user.id) : null
 
-// 1) Avisa quem pediu (antes de qualquer outra coisa, para o aviso nunca ficar de fora)
-try {
-  await parent.sendMessage(m.chat, {
-    text: reuseId
-      ? `✅ *Sub-bot reconectado!*\n\n🤖 wa.me/${numeroClone}`
-      : `✅ *Sub-bot conectado com sucesso!*\n\n🤖 Número: wa.me/${numeroClone}\n\nEm alguns segundos eu te mando o *ID* para reconectar depois.`
-  }, { quoted: m })
-} catch (e) { console.log('Erro avisando conexão do sub-bot:', e.message) }
+if (!announced) {
+  announced = true
 
-// 2) Log para o canal do dono (só se estiver configurado)
-if (global.canal_logid) {
-  try {
-    const logMsg = `\n┌─⊷ 🤖 *SUB-BOT CONECTADO*\n▢ 🤖 Bot: wa.me/${numeroClone}\n▢ 🕒 Hora: ${new Date().toLocaleString("pt-MZ", { timeZone: "Africa/Maputo" })}\n└──────────────\n`
-    await parent.reply(global.canal_logid, logMsg, m, global.fwc)
-  } catch (e) { console.log('Erro enviando log do sub-bot:', e.message) }
-}
+  if (restoring) {
+    console.log(`[sub-bot ${authFolderB}] restaurado: wa.me/${numeroClone}`)
+  } else {
+    // 1) Avisa quem pediu (antes de qualquer outra coisa, para o aviso nunca ficar de fora)
+    await say({
+      text: reuseId
+        ? `✅ *Sub-bot reconectado!*\n\n🤖 wa.me/${numeroClone}`
+        : `✅ *Sub-bot conectado com sucesso!*\n\n🤖 Número: wa.me/${numeroClone}\n\nEm alguns segundos eu te mando o *ID* para reconectar depois.`
+    })
 
-// 3) ID de reconexão, enviado no próprio WhatsApp do sub-bot
-if (!reuseId) {
-  try {
-    await new Promise(r => setTimeout(r, 5000))
-    await parent.sendMessage(conn.user.jid, { text: "✅ Sub-bot conectado com sucesso!" })
-    await parent.sendMessage(conn.user.jid, { text: `${usedPrefix + command} ${authFolderB}` })
-  } catch (e) { console.log('Erro enviando ID de reconexão:', e.message) }
+    // 2) Log para o canal do dono (só se estiver configurado)
+    if (global.canal_logid) {
+      try {
+        const logMsg = `\n┌─⊷ 🤖 *SUB-BOT CONECTADO*\n▢ 🤖 Bot: wa.me/${numeroClone}\n▢ 🕒 Hora: ${new Date().toLocaleString("pt-MZ", { timeZone: "Africa/Maputo" })}\n└──────────────\n`
+        await parent.reply(global.canal_logid, logMsg, m, global.fwc)
+      } catch (e) { console.log('Erro enviando log do sub-bot:', e.message) }
+    }
+
+    // 3) ID de reconexão, enviado no próprio WhatsApp do sub-bot (conn.user.jid não existe: usa o id decodificado)
+    if (!reuseId && jidClone) {
+      try {
+        await sleep(5000)
+        await parent.sendMessage(jidClone, { text: "✅ Sub-bot conectado com sucesso!\n\nGuarde o ID abaixo: com ele você reconecta depois." })
+        await parent.sendMessage(jidClone, { text: `${usedPrefix + command} ${authFolderB}` })
+      } catch (e) { console.log('Erro enviando ID de reconexão:', e.message) }
+    }
+  }
 }
 
 }
@@ -298,8 +337,28 @@ await reloadHandler(false)
 
 }
 
-startBot()
 
+/**
+ * Reabre os sub-bots já conectados (pastas ./bebots/* com sessão registrada). Chamado pelo main.js quando o bot principal conecta,
+ * para que um restart do Senna não derrube os clones.
+ */
+export async function restoreSubBots(parent) {
+    if (!fs.existsSync('./bebots')) return 0
+    let n = 0
+    for (const dir of fs.readdirSync('./bebots')) {
+        try {
+            const credsPath = `./bebots/${dir}/creds.json`
+            if (!fs.existsSync(credsPath)) continue
+            const creds = JSON.parse(fs.readFileSync(credsPath, 'utf-8'))
+            if (!creds?.registered) continue
+            await startSubBot({ parent, restoreFolder: dir })
+            n++
+            await sleep(4000) // um de cada vez, para não abrir tudo junto
+        } catch (e) {
+            console.log(`[sub-bot ${dir}] não consegui restaurar:`, e.message)
+        }
+    }
+    return n
 }
 
 handler.help = ["jadibot", "botclone", "serbot", "serbot qr"]
