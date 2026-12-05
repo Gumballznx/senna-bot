@@ -150,7 +150,7 @@ global.db.data.licenses ||= {}
             status: 0,
             solopv: false,
             sologp: true,
-            restrictgp: true,
+            restrictgp: false,
             botclone: false
         }
 
