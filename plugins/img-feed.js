@@ -4,6 +4,14 @@ import fs from 'fs'
 import path from 'path'
 import { sendVideoSmart } from '../lib/sendVideo.js'
 
+// Hosts com certificado HTTPS vencido/inválido (ex.: k.top4top.io venceu em 30/10/2026): são pulados por algumas horas
+// e o sorteio escolhe outro link. A verificação do certificado NUNCA é desligada.
+const hostsRuins = new Map() // host -> até quando evitar
+const BLOQUEIO = 6 * 60 * 60 * 1000
+const hostDe = url => { try { return new URL(url).hostname } catch { return '' } }
+const hostRuim = url => { const h = hostDe(url); const t = hostsRuins.get(h); if (!t) return false; if (Date.now() > t) { hostsRuins.delete(h); return false } return true }
+const erroCert = e => /certificate|CERT_|self.signed|unable to verify|ERR_TLS/i.test(`${e?.code || ''} ${e?.message || ''}`)
+
 // .feed: sorteia um vídeo/foto. Baixa o arquivo para o disco (com tentativas) antes de enviar e avisa quando falha.
 let handler = async (m, { conn }) => {
     m.react(rwait)
@@ -11,11 +19,13 @@ let handler = async (m, { conn }) => {
     if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true })
 
     let ultimoErro = null
-    for (let tentativa = 1; tentativa <= 4; tentativa++) {
+    for (let tentativa = 1; tentativa <= 10; tentativa++) {
         let file = null
+        let urlAtual = null
         try {
-            const url = await fg.feed()
+            const url = urlAtual = await fg.feed()
             if (!url || typeof url !== 'string') throw new Error('a fonte não devolveu um link')
+            if (hostRuim(url)) { console.log(`[feed] pulando ${hostDe(url)} (certificado ruim)`); continue }
             const res = await axios.get(url, {
                 responseType: 'arraybuffer',
                 timeout: 60000,
@@ -34,13 +44,14 @@ let handler = async (m, { conn }) => {
             return
         } catch (e) {
             ultimoErro = e
+            if (erroCert(e) && urlAtual) { hostsRuins.set(hostDe(urlAtual), Date.now() + BLOQUEIO); console.warn(`[feed] host ${hostDe(urlAtual)} com certificado inválido; vou evitá-lo por 6 h`) }
             console.error(`[feed] tentativa ${tentativa} falhou:`, e?.message || e)
         } finally {
             if (file) try { fs.unlinkSync(file) } catch (_) {}
         }
     }
     m.react('❌')
-    m.reply(`❎ Não consegui enviar o vídeo agora (${ultimoErro?.message || 'erro desconhecido'}). Tente de novo em instantes.`)
+    m.reply(`❎ Não consegui enviar o vídeo agora (${erroCert(ultimoErro) ? 'a fonte dos vídeos está com problema de certificado' : (ultimoErro?.message || 'erro desconhecido')}). Tente de novo em instantes.`)
 }
 
 handler.help = ['feed']
