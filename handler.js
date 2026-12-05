@@ -8,6 +8,7 @@ import { resolveUserJidAliases } from './lib/banHelper.js'
 
 const { proto } = (await import('@whiskeysockets/baileys')).default
 const isNumber = x => typeof x === 'number' && !isNaN(x)
+import { subBotShouldStayQuiet } from './lib/subbotMute.js'
 import { nsfwBlockedText } from './lib/nsfwNotice.js'
 import { antipvBlocks } from './lib/cloneGate.js'
 
@@ -214,6 +215,9 @@ const isROwner = sender === botNumber || global.owner.some(v => {
 const isOwner = isROwner || m.fromMe
 const isMods = isOwner || global.mods.map(v => normalize(v)).includes(sender)
 const isPrems = isROwner || global.prems.map(v => normalize(v)).includes(sender) || (_user?.prem === true)
+
+        // sub-bot calado onde o bot principal está online e no grupo (evita respostas duplicadas)
+        if (await subBotShouldStayQuiet(this, m.chat, isGroup)) return
 
         if ((opts['self'] || opts.self || settings.self) && !isOwner && !isROwner) return
 

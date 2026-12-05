@@ -121,6 +121,7 @@ return ""
 }
 
 let conn = makeWASocket(connectionOptions)
+conn.isSubBot = true
 
 if (methodCode && !conn.authState.creds.registered) {
 
@@ -297,6 +298,7 @@ if (restatConn) {
 try { conn.ws.close() } catch {}
 conn.ev.removeAllListeners()
 conn = makeWASocket(connectionOptions)
+conn.isSubBot = true
 isInit = true
 }
 
