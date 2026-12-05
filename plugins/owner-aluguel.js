@@ -55,10 +55,16 @@ let handler = async (m, { conn, args, text, usedPrefix, command, isOwner }) => {
         return m.reply(`⚠️ Este comando só pode ser utilizado dentro de um grupo!`)
     }
 
+    const botJid = conn.user?.jid || (conn.user?.id ? conn.decodeJid(conn.user.id) : '')
+    const botSettings = global.db.data.settings[botJid] || {}
+    const isRestrict = botSettings.restrictgp || false
+
+    // Modo aluguel desligado: avisa isso primeiro e não manda o texto de licença (nem gasta o código no .resgatar)
+    if (!isRestrict && ['aluguel', 'licenca', 'resgatar', 'ativarlicenca'].includes(command)) {
+        return m.reply(`🔓 *O modo aluguel não está ativo neste bot.*\n\nTodos os grupos usam o bot livremente, sem precisar de licença.${isOwner ? `\n\n_Para ligar: *${usedPrefix}on aluguel*_` : ''}`)
+    }
+
     if (command === 'aluguel' || command === 'licenca') {
-        const botJid = conn.user?.jid || (conn.user?.id ? conn.decodeJid(conn.user.id) : '')
-        const botSettings = global.db.data.settings[botJid] || {}
-        const isRestrict = botSettings.restrictgp || false
 
         if (chat.expired === -1) {
             return m.reply(`🟢 *Status da Licença:* Permanente / Vitalícia\n📅 *Vencimento:* Nunca expira\n⏳ *Tempo restante:* Ilimitado`)
