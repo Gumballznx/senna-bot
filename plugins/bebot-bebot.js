@@ -45,6 +45,7 @@ async function startBot() {
 const wantQr = String(args[0] || '').toLowerCase() === 'qr'
 const reuseId = wantQr ? undefined : args[0]
 let qrSent = 0
+let aborted = false
 
 let authFolderB
 let nameR = `senna_${crypto.randomBytes(10).toString('base64').replace(/[^a-zA-Z]/g, '').toUpperCase().slice(0, 6)}`
@@ -163,14 +164,25 @@ async function connectionUpdate(update) {
 
 const { connection, lastDisconnect, isNewLogin, qr } = update
 
-if (qr && wantQr && qrSent < 6) {
+if (aborted) return
+
+// QR: manda UM só. Se expirar, avisa por texto e encerra (muitas tentativas podem fazer o WhatsApp banir o número).
+if (qr && wantQr) {
   qrSent++
-  try {
-    const png = await QRCode.toBuffer(qr, { scale: 8, margin: 2 })
-    await parent.sendMessage(m.chat, { image: png, caption: `📷 *QR code de conexão* (${qrSent})\n\n1. Abra o WhatsApp no *outro* celular\n2. Aparelhos conectados → Conectar um aparelho\n3. Escaneie este QR\n\n⚠️ Ele expira em ~20 s; se expirar, mando outro (até 6).` }, { quoted: m })
-  } catch (e) { console.log('Erro enviando QR:', e.message) }
+  if (qrSent === 1) {
+    try {
+      const png = await QRCode.toBuffer(qr, { scale: 8, margin: 2 })
+      await parent.sendMessage(m.chat, { image: png, caption: `📷 *QR code de conexão*\n\n1. Abra o WhatsApp no *outro* celular\n2. Aparelhos conectados → Conectar um aparelho\n3. Escaneie este QR\n\n⚠️ Ele expira em ~60 s. Se expirar, é só pedir outro com *${usedPrefix + command} qr*.` }, { quoted: m })
+    } catch (e) { console.log('Erro enviando QR:', e.message) }
+  } else {
+    aborted = true
+    try { conn.ev.removeAllListeners() } catch {}
+    try { conn.ws.close() } catch {}
+    try { fs.rmSync(`./bebots/${authFolderB}`, { recursive: true, force: true }) } catch {}
+    await parent.sendMessage(m.chat, { text: `⌛ O QR code expirou.\n\nPara tentar de novo, envie *${usedPrefix + command} qr*.` }, { quoted: m })
+    return
+  }
 }
-if (isNewLogin) conn.isInit = true
 
 const code =
 lastDisconnect?.error?.output?.statusCode ||
