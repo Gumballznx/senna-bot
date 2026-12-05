@@ -1,19 +1,14 @@
 import fs from "fs"
 import path from "path"
+import { cloneGateError } from "../lib/cloneGate.js"
 
-let handler = async (m, { conn, usedPrefix, isOwner, isPrems }) => {
+let handler = async (m, { conn, usedPrefix, isOwner }) => {
     const botJid = conn.user?.jid || (conn.user?.id ? conn.decodeJid(conn.user.id) : '')
     const botSettings = (botJid && global.db.data.settings[botJid]) ? global.db.data.settings[botJid] : {}
 
-    if (!botSettings.botclone && !isOwner) {
-        throw `❌ *A criação e recuperação de Sub-Bots está desativada no momento!*\n\nO proprietário do bot desativou este recurso temporariamente.`
-    }
-
-    let user = global.db.data.users[m.sender] || {}
-    let isUserPrem = isPrems || user.prem || isOwner
-    if (!isUserPrem) {
-        throw `👑 *Recurso Premium!*\n\nA criação e recuperação de Sub-Bot é exclusiva para usuários *Premium* ou para o Dono do Bot.`
-    }
+    // Grátis para todos (só precisa da opção "botclone" ligada; o dono sempre pode).
+    const gateErr = cloneGateError({ botclone: !!botSettings.botclone, isOwner, needsLimits: false })
+    if (gateErr) throw gateErr
 
     let basePath = "./bebots"
 
@@ -78,6 +73,5 @@ let handler = async (m, { conn, usedPrefix, isOwner, isPrems }) => {
 handler.help = ['getcode']
 handler.tags = ['bebot']
 handler.command = ['getcode', "code"]
-handler.premium = true
 
 export default handler

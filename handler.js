@@ -9,6 +9,7 @@ import { resolveUserJidAliases } from './lib/banHelper.js'
 
 const { proto } = (await import('@whiskeysockets/baileys')).default
 const isNumber = x => typeof x === 'number' && !isNaN(x)
+import { antipvBlocks } from './lib/cloneGate.js'
 
 const delay = ms => isNumber(ms) && new Promise(resolve => setTimeout(function () {
     clearTimeout(this)
@@ -216,7 +217,8 @@ const isPrems = isROwner || global.prems.map(v => normalize(v)).includes(sender)
 
         if ((opts['self'] || opts.self || settings.self) && !isOwner && !isROwner) return
 
-        if (settings.sologp && !isGroup && !isOwner) return
+        // antipv: ignora o privado de quem não é dono — exceto os comandos de clone, enquanto o botclone estiver ligado
+        if (antipvBlocks({ sologp: settings.sologp, isGroup, isOwner, botclone: settings.botclone, text: m.text, prefix: global.prefix })) return
 
         const isSenderBanned = await isUserBannedInDb(this, m.sender, sender)
         const isChatBanned = Boolean(global.db.data.chats?.[m.chat]?.isBanned)

@@ -23,6 +23,7 @@ global.owner = userCfg.owner || [
 ]
 global.mods = userCfg.mods || []
 global.prems = userCfg.prems || []
+global.maxClones = userCfg.maxClones || 10 // sub-bots (clones) ativos ao mesmo tempo (o dono não conta)
 global.botNumber = userCfg.botNumber || ['258871828596']
 
 global.APIs = {

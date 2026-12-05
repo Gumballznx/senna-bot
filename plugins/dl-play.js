@@ -150,7 +150,7 @@ handler.before = async (m, { conn }) => {
             let fileName = (resDL.title === 'audio_video' || resDL.title.includes('yt_')) ? (title || resDL.title || 'video') : resDL.title
             if (fs.existsSync(resDL.filePath)) {
                 let user = global.db.data.users[m.sender] || {}
-                let isPrems = user.premium
+                let isPrems = user.prem
                 let isOwner = global.owner.some(([num]) => num === m.sender.split('@')[0])
                 let limit = isOwner || isPrems ? 2000 : 1000
 

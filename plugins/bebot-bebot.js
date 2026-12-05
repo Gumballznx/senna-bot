@@ -16,22 +16,25 @@ import pino from "pino"
 import readline from "readline"
 import { Boom } from "@hapi/boom"
 import { makeWASocket } from "../lib/simple.js"
+import { cloneGateError } from "../lib/cloneGate.js"
 
 if (!(global.conns instanceof Array)) global.conns = []
 
-let handler = async (m, { conn: parent, args, usedPrefix, command, isOwner, isPrems }) => {
+let handler = async (m, { conn: parent, args, usedPrefix, command, isOwner }) => {
     const botJid = parent.user?.jid || (parent.user?.id ? parent.decodeJid(parent.user.id) : '')
     const botSettings = (botJid && global.db.data.settings[botJid]) ? global.db.data.settings[botJid] : {}
 
-    if (!botSettings.botclone && !isOwner) {
-        throw `❌ *A criação de Sub-Bots (Clones) está desativada no momento!*\n\nO proprietário do bot desativou este recurso temporariamente.`
-    }
-
-    let user = global.db.data.users[m.sender] || {}
-    let isUserPrem = isPrems || user.prem || isOwner
-    if (!isUserPrem) {
-        throw `👑 *Recurso Premium!*\n\nA criação de Sub-Bot é exclusiva para usuários *Premium* ou para o Dono do Bot.\n\nAdquira seu plano Premium com o dono para utilizar este recurso.`
-    }
+    // Grátis para todos. Só exige: opção "botclone" ligada (o dono sempre pode) + limites contra abuso.
+    let numeroPedido = null
+    try { numeroPedido = await parent.getNum(m.sender) } catch {}
+    const gateErr = cloneGateError({
+        botclone: !!botSettings.botclone,
+        isOwner,
+        active: (global.conns || []).filter(c => c?.user),
+        number: numeroPedido,
+        maxClones: global.maxClones
+    })
+    if (gateErr) throw gateErr
 
     if (!((args[0] && args[0] == 'plz') || (await global.conn).user.jid == parent.user.jid)) {
         throw `📌 Este comando solo puede ser usado en el bot principal\n\n wa.me/${global.conn.user.jid.split`@`[0]}?text=${usedPrefix}botclone`
@@ -273,7 +276,6 @@ startBot()
 handler.help = ["jadibot", "botclone", "serbot"]
 handler.tags = ["bebot"]
 handler.command = ["bebot", "serbot", "jadibot", "botclone", "clonebot"]
-handler.premium = true
 
 export default handler
 
