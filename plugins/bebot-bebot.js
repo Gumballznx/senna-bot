@@ -211,31 +211,33 @@ if (connection === "open") {
 conn.isInit = true
 global.conns.push(conn)
 
-let logMsg = `
-┌─⊷ 🤖 *SUB-BOT CONECTADO*
-▢ 🤖 Bot: wa.me/${conn.user?.id?.split(":")[0]}
-▢ 🕒 Hora: ${new Date().toLocaleString("pt-MZ", { timeZone: "Africa/Maputo" })}
-└──────────────
-`
+const numeroClone = conn.user?.id?.split(":")[0] || ''
 
-await parent.reply(canal_logid, logMsg, m, fwc)
+// 1) Avisa quem pediu (antes de qualquer outra coisa, para o aviso nunca ficar de fora)
+try {
+  await parent.sendMessage(m.chat, {
+    text: reuseId
+      ? `✅ *Sub-bot reconectado!*\n\n🤖 wa.me/${numeroClone}`
+      : `✅ *Sub-bot conectado com sucesso!*\n\n🤖 Número: wa.me/${numeroClone}\n\nEm alguns segundos eu te mando o *ID* para reconectar depois.`
+  }, { quoted: m })
+} catch (e) { console.log('Erro avisando conexão do sub-bot:', e.message) }
 
-await parent.sendMessage(m.chat, {
-text: reuseId
-? "✅ Conectado con éxito"
-: `✅ *Conectado con éxito!*
+// 2) Log para o canal do dono (só se estiver configurado)
+if (global.canal_logid) {
+  try {
+    const logMsg = `\n┌─⊷ 🤖 *SUB-BOT CONECTADO*\n▢ 🤖 Bot: wa.me/${numeroClone}\n▢ 🕒 Hora: ${new Date().toLocaleString("pt-MZ", { timeZone: "Africa/Maputo" })}\n└──────────────\n`
+    await parent.reply(global.canal_logid, logMsg, m, global.fwc)
+  } catch (e) { console.log('Erro enviando log do sub-bot:', e.message) }
+}
 
-En unos segundos te mandaremos el *ID* para reconectarte`
-}, { quoted: m })
-
-await sleep(5000)
-
-if (reuseId) return
-
-await parent.sendMessage(conn.user.jid, { text: "✅ Conectado con éxito" })
-await parent.sendMessage(conn.user.jid, {
-text: `${usedPrefix + command} ${authFolderB}`
-})
+// 3) ID de reconexão, enviado no próprio WhatsApp do sub-bot
+if (!reuseId) {
+  try {
+    await new Promise(r => setTimeout(r, 5000))
+    await parent.sendMessage(conn.user.jid, { text: "✅ Sub-bot conectado com sucesso!" })
+    await parent.sendMessage(conn.user.jid, { text: `${usedPrefix + command} ${authFolderB}` })
+  } catch (e) { console.log('Erro enviando ID de reconexão:', e.message) }
+}
 
 }
 
