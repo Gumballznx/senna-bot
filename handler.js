@@ -660,6 +660,8 @@ function isSelfMode(sock) {
 
 export async function participantsUpdate({ id, participants, action }) {
     if (isSelfMode(this)) return
+    // boas-vindas/adeus: se o bot principal já está no grupo e online, o sub-bot não responde (senão duplica)
+    if (await subBotShouldStayQuiet(this, id, String(id || '').endsWith('@g.us'))) return
     if (global.db.data == null) await loadDatabase()
 
     let chat = global.db.data.chats[id] || {}
@@ -780,6 +782,7 @@ export async function groupsUpdate(groupsUpdate) {
         if (groupUpdate?.id) { global.groupMetaCache?.del(groupUpdate.id); this._groupMetadataCache?.delete?.(groupUpdate.id) }
         const id = groupUpdate.id
         if (!id) continue
+        if (await subBotShouldStayQuiet(this, id, true)) continue
         let chats = global.db.data.chats[id], text = ''
         if (!chats?.detect) continue
         if (groupUpdate.desc) text = (chats.sDesc || this.sDesc || conn.sDesc).replace('@desc', groupUpdate.desc)
