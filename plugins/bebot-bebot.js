@@ -49,6 +49,8 @@ const say = content => (m ? parent.sendMessage(m.chat, content, { quoted: m }).c
 let reconnects = 0
 let reconnectTimer = null
 let announced = false
+let everOpened = false
+let pairingTimer = null
 
 
 // .serbot qr → conecta lendo QR code (em vez do código de pareamento)
@@ -160,10 +162,28 @@ m
 
 } catch (err) {
 console.log("Error generando pairing code:", err)
+aborted = true
+clearTimeout(pairingTimer)
+try { conn.ev.removeAllListeners() } catch {}
+try { conn.ws.close() } catch {}
+try { fs.rmSync(`./bebots/${authFolderB}`, { recursive: true, force: true }) } catch {}
+await say({ text: `❌ *Não consegui gerar o código de conexão* (${err?.message || 'erro desconhecido'}).\n\nO WhatsApp pode estar limitando pedidos de código para este número. Espere alguns minutos e envie *${usedPrefix + command}* de novo, ou use *${usedPrefix + command} qr*.` })
 }
 
 }, 3000)
 
+}
+
+// Rede de segurança: se nem o WhatsApp avisar, encerra o pareamento que ninguém concluiu
+if (!restoring && !conn.authState?.creds?.registered) {
+  pairingTimer = setTimeout(async () => {
+    if (aborted || everOpened || conn.authState?.creds?.registered) return
+    aborted = true
+    try { conn.ev.removeAllListeners() } catch {}
+    try { conn.ws.close() } catch {}
+    try { fs.rmSync(`./bebots/${authFolderB}`, { recursive: true, force: true }) } catch {}
+    await say({ text: `⌛ *O ${wantQr ? 'QR code' : 'código de conexão'} expirou sem ser usado.*\n\nPara tentar de novo, envie *${usedPrefix + command}${wantQr ? ' qr' : ''}*.` })
+  }, 150000)
 }
 
 conn.isInit = false
@@ -202,28 +222,51 @@ if (connection === "close" && !aborted) {
   const idx = global.conns.indexOf(conn)
   if (idx >= 0) global.conns.splice(idx, 1)
 
-  // Saiu da conta pelo celular: a sessão não vale mais
-  if (code === DisconnectReason.loggedOut) {
+  const emPareamento = !everOpened && !conn.authState?.creds?.registered   // ainda não chegou a conectar
+  const encerrar = async (msg, apagar = true) => {
     aborted = true
+    clearTimeout(pairingTimer)
     try { conn.ev.removeAllListeners() } catch {}
-    try { fs.rmSync(`./bebots/${authFolderB}`, { recursive: true, force: true }) } catch {}
-    await say({ text: "⛔ Este sub-bot foi desconectado do WhatsApp (aparelho removido). Para conectar de novo, envie *" + usedPrefix + command + "*." })
+    if (apagar) try { fs.rmSync(`./bebots/${authFolderB}`, { recursive: true, force: true }) } catch {}
+    if (msg) await say({ text: msg })
+  }
+  const de = `Para tentar de novo, envie *${usedPrefix + command}${wantQr ? ' qr' : ''}*.`
+
+  // Nunca chegou a conectar: o código/QR não foi usado a tempo ou o pareamento foi cancelado
+  if (code === DisconnectReason.loggedOut && emPareamento) {
+    console.log(`[sub-bot ${authFolderB}] pareamento não concluído (código ${code})`)
+    return encerrar(`⌛ *O ${wantQr ? 'QR code' : 'código de conexão'} expirou sem ser usado* (ou o pareamento foi cancelado no celular).\n\n${de}`)
+  }
+
+  // Já tinha conectado e a pessoa removeu o aparelho no WhatsApp: a sessão não vale mais
+  if (code === DisconnectReason.loggedOut) {
     console.log(`[sub-bot ${authFolderB}] deslogado, sessão removida`)
-    return
+    return encerrar(`⛔ *Este sub-bot foi desconectado do WhatsApp* (o aparelho foi removido em "Aparelhos conectados").\n\nPara conectar de novo, envie *${usedPrefix + command}*.`)
   }
 
   // Outra sessão assumiu a conexão (440): não insiste, senão as duas ficam se derrubando
   if (code === DisconnectReason.connectionReplaced) {
-    aborted = true
     console.log(`[sub-bot ${authFolderB}] conexão substituída por outra sessão; parei de reconectar`)
-    return
+    return encerrar(`⚠️ *Outra sessão assumiu a conexão deste sub-bot* (o mesmo número foi conectado em outro lugar).\n\nSe foi sem querer, envie *${usedPrefix + command} ${authFolderB}* para reconectar.`, false)
+  }
+
+  // Número bloqueado pelo WhatsApp
+  if (code === DisconnectReason.forbidden) {
+    console.log(`[sub-bot ${authFolderB}] WhatsApp recusou (403)`)
+    return encerrar(`🚫 *O WhatsApp recusou a conexão deste número* (acesso negado).\n\nEle pode estar restrito ou banido. Espere um pouco ou tente com outro número.`, emPareamento)
+  }
+
+  // Sessão corrompida / incompatível: precisa refazer
+  if (code === DisconnectReason.badSession || code === DisconnectReason.multideviceMismatch) {
+    console.log(`[sub-bot ${authFolderB}] sessão inválida (código ${code})`)
+    return encerrar(`⚠️ *A sessão deste sub-bot ficou inválida* (código ${code}).\n\nEla foi apagada. Para conectar de novo, envie *${usedPrefix + command}*.`)
   }
 
   // Qualquer outra queda (rede, 408, 428, 515...): tenta de novo com espera crescente
   if (reconnects >= 10) {
     aborted = true
     console.log(`[sub-bot ${authFolderB}] desisti depois de ${reconnects} tentativas`)
-    await say({ text: `⛔ O sub-bot caiu e não consegui reconectar. Envie *${usedPrefix + command} ${authFolderB}* para tentar de novo.` })
+    await say({ text: `⛔ *O sub-bot caiu e não consegui reconectar* (última causa: ${motivoQueda(code)}, ${reconnects} tentativas).\n\nEnvie *${usedPrefix + command} ${authFolderB}* para tentar de novo.` })
     return
   }
   if (!reconnectTimer) {
@@ -241,6 +284,8 @@ if (connection === "close" && !aborted) {
 if (connection === "open") {
 
 conn.isInit = true
+everOpened = true
+clearTimeout(pairingTimer)
 reconnects = 0
 if (!global.conns.includes(conn)) global.conns.push(conn)
 
@@ -368,6 +413,12 @@ handler.tags = ["bebot"]
 handler.command = ["bebot", "serbot", "jadibot", "botclone", "clonebot"]
 
 export default handler
+
+// Motivo legível para um código de desconexão do WhatsApp
+function motivoQueda(code) {
+  const mapa = { 408: 'tempo esgotado / sem rede', 428: 'conexão encerrada pelo WhatsApp', 440: 'outra sessão assumiu', 500: 'sessão inválida', 503: 'WhatsApp indisponível', 515: 'reinício necessário', 401: 'aparelho removido', 403: 'acesso negado', 411: 'sessão incompatível' }
+  return mapa[code] ? `${mapa[code]} (${code})` : `código ${code || 'desconhecido'}`
+}
 
 function sleep(ms) {
 return new Promise(resolve => setTimeout(resolve, ms))
