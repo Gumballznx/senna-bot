@@ -26,4 +26,6 @@ handler.tags = ['dl', 'prem']
 handler.command = ['mega', 'megadl']
 handler.premium = true
 
+handler.menuDiamond = true // só para o menu mostrar (ⓓ); a cobrança é feita por lib/diamondCharge.js
+
 export default handler

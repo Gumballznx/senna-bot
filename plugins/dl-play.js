@@ -105,6 +105,8 @@ handler.help = ['play <música>', 'playvid <vídeo>']
 handler.tags = ['dl']
 handler.command = ['play','playvid']
 
+handler.menuDiamond = true // só para o menu mostrar (ⓓ); a cobrança é feita por lib/diamondCharge.js
+
 export default handler
 
 handler.before = async (m, { conn, isOwner, isPrems, usedPrefix }) => {

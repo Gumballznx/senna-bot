@@ -27,4 +27,6 @@ handler.help = ['nuvem <link>', 'pasta <link>']
 handler.tags = ['dl']
 handler.command = ['nuvem', 'pasta', 'cloud', 'dlpasta']
 
+handler.menuDiamond = true // só para o menu mostrar (ⓓ); a cobrança é feita por lib/diamondCharge.js
+
 export default handler

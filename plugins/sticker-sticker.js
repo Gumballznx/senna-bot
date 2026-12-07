@@ -103,6 +103,8 @@ handler.help = ['s', 'sticker']
 handler.tags = ['sticker']
 handler.command = ['s', 'sticker']
 
+handler.menuDiamond = true // só para o menu mostrar (ⓓ); a cobrança é feita por lib/diamondCharge.js
+
 export default handler
 
 const isUrl = (text) => {

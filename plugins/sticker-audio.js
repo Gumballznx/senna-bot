@@ -215,4 +215,6 @@ handler.help = ['figaudio', 'stickeraudio', 'saudio']
 handler.tags = ['sticker']
 handler.command = ['figaudio', 'stickeraudio', 'saudio']
 
+handler.menuDiamond = true // só para o menu mostrar (ⓓ); a cobrança é feita por lib/diamondCharge.js
+
 export default handler

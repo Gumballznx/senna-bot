@@ -12,4 +12,6 @@ handler.help = ['attp <text>']
 handler.tags = ['sticker']
 handler.command = ['attp']
 
+handler.menuDiamond = true // só para o menu mostrar (ⓓ); a cobrança é feita por lib/diamondCharge.js
+
 export default handler

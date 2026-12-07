@@ -49,4 +49,6 @@ handler.help = ['ytmp4 <link yt>']
 handler.tags = ['dl']
 handler.command = ['ytmp4', 'fgmp4']
 
+handler.menuDiamond = true // só para o menu mostrar (ⓓ); a cobrança é feita por lib/diamondCharge.js
+
 export default handler

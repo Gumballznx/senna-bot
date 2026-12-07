@@ -43,4 +43,6 @@ handler.help = ['ytmp3 <url>']
 handler.tags = ['dl']
 handler.command = ['ytmp3', 'fgmp3']
 
+handler.menuDiamond = true // só para o menu mostrar (ⓓ); a cobrança é feita por lib/diamondCharge.js
+
 export default handler
