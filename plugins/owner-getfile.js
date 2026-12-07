@@ -8,7 +8,7 @@ let handler = async (m, { conn, usedPrefix, command, text }) => {
 
   if (!text) {
     return m.reply(`
-✳️ Uso do comando:
+✳️ Uso del comando:
 ${usedPrefix + command} <nombre>
 
 📌 Ejemplo:

@@ -8,7 +8,7 @@ const execAsync = promisify(exec)
 
 let handler = async (m, { conn, text, args, usedPrefix, command }) => {
     if (!args[0]) throw `📌 Exemplo : ${usedPrefix + command} https://vm.tiktok.com/ZMYG92bUh/`
-    if (!args[0].match(/(tiktok|tt\.site)/gi)) throw `❎ Verifique se o link é do TikTok`
+    if (!args[0].match(/(tiktok|tt\.site)/gi)) throw `❎ Verifica que el enlace sea de TikTok`
     m.react(rwait)
 
     let url = args[0]

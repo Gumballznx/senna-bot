@@ -4,7 +4,7 @@ let text = `🎰 *RULETA CASINO*
 
 Puedes realizar apuestas en diferentes espacios de la ruleta.
 
-📌 *Uso do comando*
+📌 *Uso del comando*
 ${usedPrefix}roulette <cantidad> <espacio>
 
 💰 *Multiplicadores de pago*

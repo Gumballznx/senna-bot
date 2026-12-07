@@ -45,14 +45,14 @@ let handler = async (m, { conn, args, text, usedPrefix, command, isOwner, isPrem
     let msg = `≡ *FG MUSIC*
 ┌──────────────
 ▢ 📌 *Titulo:* ${title}
-▢ 📆 *Postado:* ${ago}
-▢ ⌚ *Duração:* ${timestamp}
+▢ 📆 *Publicado:* ${ago}
+▢ ⌚ *Duración:* ${timestamp}
 ▢ 👀 *Vistas:* ${views.toLocaleString()}
 └──────────────
 
-Responda com 1 ou 2:
-1 = MP3 (Áudio)  ${audioSize} 🎵
-2 = MP4 (Vídeo)  ${videoSize} 🎬
+Responde con 1 o 2:
+1 = MP3 (Audio)  ${audioSize} 🎵
+2 = MP4 (Video)  ${videoSize} 🎬
 `
 
     let thumbUrl = thumbnail || (videoId ? `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg` : null)
