@@ -101,7 +101,7 @@ Responda com 1 ou 2:
     confirmation[chatKey] = confData
 }
 
-handler.help = ['play <música>', 'playvid <vídeo>']
+handler.help = ['play <canción>', 'playvid <video>']
 handler.tags = ['dl']
 handler.command = ['play','playvid']
 

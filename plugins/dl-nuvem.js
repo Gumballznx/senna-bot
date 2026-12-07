@@ -23,7 +23,7 @@ let handler = async (m, { conn, text, usedPrefix, command, isOwner, isPrems }) =
         m.reply(`❎ Erro ao baixar do ${hit.label}: ${e.message}${/limite/.test(e.message) ? policy.limitHint : ''}`)
     }
 }
-handler.help = ['nuvem <link>', 'pasta <link>']
+handler.help = ['nuvem <enlace>', 'pasta <enlace>']
 handler.tags = ['dl']
 handler.command = ['nuvem', 'pasta', 'cloud', 'dlpasta']
 

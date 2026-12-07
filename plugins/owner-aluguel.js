@@ -222,7 +222,7 @@ let handler = async (m, { conn, args, text, usedPrefix, command, isOwner }) => {
     }
 }
 
-handler.help = ['aluguel', 'licenca', 'resgatar <código>', 'gerarlicenca <duração>', 'licencas', 'listargrupos']
+handler.help = ['aluguel', 'licenca', 'resgatar <código>', 'gerarlicenca <duración>', 'licencas', 'listargrupos']
 handler.tags = ['owner', 'group']
 handler.command = ['aluguel', 'licenca', 'addaluguel', 'delaluguel', 'gerarlicenca', 'genkey', 'licencas', 'listkeys', 'listargrupos', 'grupos', 'resgatar', 'ativarlicenca']
 

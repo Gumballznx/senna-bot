@@ -1,6 +1,6 @@
 export async function before(m, { conn }) {
 
-  const nam = "✨ DYLUX BOT S2 ✨"
+  const nam = `✨ ${(global.botName || 'Senna Bot').toUpperCase()} ✨`
 
   global.fwc = {
     contextInfo: {

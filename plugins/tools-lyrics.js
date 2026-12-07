@@ -14,7 +14,7 @@ let handler = async (m, {conn, text }) => {
 }
 
 }
-handler.help = ['letra <música>', 'lyrics <música>']
+handler.help = ['letra <canción>', 'lyrics <canción>']
 handler.tags = ['tools']
 handler.command = ['letra', 'lyrics', 'letras']
 

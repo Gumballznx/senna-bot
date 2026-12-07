@@ -218,7 +218,7 @@ let handler = async (m, { conn, usedPrefix, command, args, isOwner, isAdmin, isR
 `.trim(), null, fwc)
 
 }
-handler.help = ['on', 'off'].map(v => v + ' <opção>')
+handler.help = ['on', 'off'].map(v => v + ' <opción>')
 handler.tags = ['nable']
 handler.command = /^((en|dis)able|(tru|fals)e|(turn)?o(n|ff)|[01]|public|publico|self)$/i
 

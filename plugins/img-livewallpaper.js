@@ -41,7 +41,7 @@ let handler = async (m, { conn, text, usedPrefix, command }) => {
     }
 }
 
-handler.help = ['livewallpaper <termo>', 'wpvideo <termo>']
+handler.help = ['livewallpaper <término>', 'wpvideo <término>']
 handler.tags = ['img']
 handler.command = ['livewallpaper', 'livewp', 'wpvideo', 'wpanimado']
 handler.diamond = true

@@ -98,4 +98,6 @@ switch (type) {
 handler.command = /^(delcoin|addcoin|addxp|add-xp|adddi|add-di|adddiamond|delxp|del-xp|del-di|deldi|removexp|removedi|addlvl|removelvl)$/i
 handler.rowner = true
 
+handler.help = ['addcoin <@user> <cantidad>', 'delcoin <@user> <cantidad>', 'addxp <@user> <cantidad>', 'delxp <@user> <cantidad>', 'adddi <@user> <cantidad>', 'deldi <@user> <cantidad>', 'addlvl <@user> <cantidad>', 'removelvl <@user> <cantidad>']
+handler.tags = ['owner']
 export default handler

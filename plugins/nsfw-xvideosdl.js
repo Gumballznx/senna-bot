@@ -36,7 +36,7 @@ let handler = async (m, {conn, text, usedPrefix, command }) => {
     }
 
 }
-handler.help = ['xvideos <busca|link>', 'xvideodl <link>']
+handler.help = ['xvideos <busca|link>', 'xvideodl <enlace>']
 handler.tags = ['nsfw', 'prem']
 handler.command = ['xvideossearch', 'xvideo', 'xvideos', 'xvideodl']
 

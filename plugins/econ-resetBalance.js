@@ -18,4 +18,6 @@ let handler = async (m, { conn, args }) => {
 handler.command = /^(resetbalance|resetbal|reseteconomia)$/i
 handler.rowner = true
 
+handler.help = ['resetbalance']
+handler.tags = ['owner']
 export default handler

@@ -15,7 +15,7 @@ let handler = async (m, { conn, text, isOwner, usedPrefix, command }) => {
     }
 }
 
-handler.help = ['join <link>']
+handler.help = ['join <enlace>']
 handler.tags = ['owner']
 handler.command = ['join', 'entrar']
 

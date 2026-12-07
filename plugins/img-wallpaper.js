@@ -82,7 +82,7 @@ let handler = async (m, { conn, text, usedPrefix, command }) => {
     }
 }
 
-handler.help = ['wallpaper <termo>', 'pinterest <termo>']
+handler.help = ['wallpaper <término>', 'pinterest <término>']
 handler.tags = ['img']
 handler.command = ['wallpaper', 'wallpapers', 'wp', 'pinterest', 'pin']
 handler.diamond = true

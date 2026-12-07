@@ -34,4 +34,6 @@ let handler = async (m, { conn, text, usedPrefix, command}) => {
 handler.command = ['reset-di']
 handler.rowner = true
 
+handler.help = ['reset-di']
+handler.tags = ['owner']
 export default handler

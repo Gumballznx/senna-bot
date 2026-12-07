@@ -45,7 +45,7 @@ let handler = async (m, { conn, args, usedPrefix, command, isPrems, isOwner }) =
     }
 }
 
-handler.help = ['ytmp4 <link yt>']
+handler.help = ['ytmp4 <enlace de YouTube>']
 handler.tags = ['dl']
 handler.command = ['ytmp4', 'fgmp4']
 

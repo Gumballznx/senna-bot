@@ -29,7 +29,7 @@ export default handler
 
 async function gpt(userId, text) {
 
-   let syst = `Eres DYLUX BOT S2, un asistente inteligente, rápido y útil.
+   let syst = `Eres ${global.botName || 'Senna Bot'}, un asistente inteligente, rápido y útil.
 Fuiste creado como bot de WhatsApp por FG, y estás basado en un modelo de lenguaje desarrollado por OpenAI.
 
 Respondes de forma clara, breve y directa, pero con un toque de personalidad.

@@ -34,4 +34,6 @@ let handler = async (m, { conn, text, usedPrefix, command}) => {
 handler.command = ['reset-coin']
 handler.rowner = true
 
+handler.help = ['reset-coin']
+handler.tags = ['owner']
 export default handler

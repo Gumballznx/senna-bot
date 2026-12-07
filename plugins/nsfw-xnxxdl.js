@@ -62,7 +62,7 @@ let handler = async (m, { conn, args, text, usedPrefix, command }) => {
         }
     }
 }
-handler.help = ['xnxx <busca|link>', 'xnxxdl <link>']
+handler.help = ['xnxx <busca|link>', 'xnxxdl <enlace>']
 handler.tags = ['nsfw', 'prem']
 handler.command = ['xnxxsearch', 'xnxxdl', 'xnxx']
 handler.diamond = 2

@@ -23,7 +23,7 @@ let handler = async (m, { conn, text, usedPrefix, command }) => {
     global.db.data.nsfwGroupLink = link
     m.reply(`✅ Grupo +18 definido:\n${link}\n\nEle aparece nos avisos de +18 bloqueado.`)
 }
-handler.help = ['setgruponsfw <link>', 'delgruponsfw', 'gruponsfw']
+handler.help = ['setgruponsfw <enlace>', 'delgruponsfw', 'gruponsfw']
 handler.tags = ['owner']
 handler.command = ['setgruponsfw', 'delgruponsfw', 'gruponsfw']
 handler.rowner = true

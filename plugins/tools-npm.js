@@ -15,7 +15,7 @@ let handler = async (m, { conn, text, isOwner, isPrems }) => {
   }
 }
 
-handler.help = ['npm <pacote>']
+handler.help = ['npm <paquete>']
 handler.tags = ['tools']
 handler.command = ['npm', 'npmdl', 'npmsearch']
 

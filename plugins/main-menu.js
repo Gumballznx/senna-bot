@@ -2,39 +2,38 @@ import { promises } from 'fs'
 import { join } from 'path'
 import { xpRange } from '../lib/levelling.js'
 let tags = {
-  'main': 'SOBRE',
+  'main': 'INFORMACIÓN',
   'bebot': 'SUB BOTS',
-  'game': 'JOGOS',
-  'econ': 'NÍVEL E ECONOMIA',
+  'game': 'JUEGOS',
+  'econ': 'NIVEL Y ECONOMÍA',
   'rg': 'REGISTRO',
-  'sticker': 'STICKER',
-  'img': 'IMAGEN',
+  'sticker': 'STICKERS',
+  'img': 'IMÁGENES',
   'prem': 'PREMIUM',
-  'group': 'GRUPO',
-  'nable': 'EN/DISABLE OPCIONES',
+  'group': 'GRUPOS',
+  'nable': 'ACTIVAR / DESACTIVAR',
   'nime': 'ANIME',
   'dl': 'DESCARGAS',
-  'tools': 'TOOLS',
-  'fun': 'FUN',
-  'cmd': 'DATABASE',
+  'tools': 'HERRAMIENTAS',
+  'fun': 'DIVERSIÓN',
+  'cmd': 'BASE DE DATOS',
   'nsfw': 'NSFW +18',
   'ansfw': 'NSFW ANIME',
-  'owner': 'OWNER',
-  'advanced': 'AVANÇADO',
+  'owner': 'PROPIETARIO',
 }
 const defaultMenu = {
   before: `
-◈ ━━━━━ *DYLUX BOT S2* ━━━━━ ◈
+◈ ━━━━━ *%botname* ━━━━━ ◈
 
-👋🏻 Olá! *%name*
-👥 Usuários : %totalreg
-🟢 Tempo ativo : %muptime
+👋🏻 ¡Hola! *%name*
+👥 Usuarios : %totalreg
+🟢 Tiempo activo : %muptime
 %sbot
-▢ ADD
-• https://wa.me/258879116693
+▢ AGREGAR
+• https://wa.me/%ownernum
 ────────────
 %readmore
-  ≡ *LISTA DE MENUS*
+  ≡ *LISTA DE MENÚS*
 
 Ⓟ = Premium
 ⓓ = Diamantes
@@ -58,9 +57,11 @@ let handler = async (m, { conn, usedPrefix: _p, __dirname }) => {
     let totalreg = Object.keys(global.db.data.users).length
     let rtotalreg = Object.values(global.db.data.users).filter(user => user.registered == true).length
     let help = Object.values(global.plugins).filter(plugin => !plugin.disabled).map(plugin => {
+      // comandos de dono/moderador vão todos para PROPIETARIO (o menu não mistura com as outras seções)
+      const ownerOnly = !!(plugin.rowner || plugin.owner || plugin.mods)
       return {
         help: Array.isArray(plugin.tags) ? plugin.help : [plugin.help],
-        tags: Array.isArray(plugin.tags) ? plugin.tags : [plugin.tags],
+        tags: ownerOnly ? ['owner'] : (Array.isArray(plugin.tags) ? plugin.tags : [plugin.tags]),
         prefix: 'customPrefix' in plugin,
         diamond: plugin.diamond || plugin.menuDiamond,
         premium: plugin.premium,
@@ -100,6 +101,8 @@ let handler = async (m, { conn, usedPrefix: _p, __dirname }) => {
       p: _p, uptime, muptime,
       me: await conn.getName(conn.user.jid),
       sbot: (conn.user.jid == global.conn.user.jid ? '' : `\n▢ ✨ *Sub-Bot de:*\nwa.me/${global.conn.user.jid.split`@`[0]}`),
+      botname: String(global.botName || 'Senna Bot').toUpperCase(),
+      ownernum: String((global.owner?.[0]?.[0] ?? global.owner?.[0]) || '').replace(/\D/g, ''),
       npmname: _package.name,
       npmdesc: _package.description,
       version: _package.version,

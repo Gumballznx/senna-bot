@@ -38,7 +38,7 @@ let handler = async (m, { conn, text }) => {
     }
 };
 
-handler.help = ['ci <link>'];
+handler.help = ['ci <enlace>'];
 handler.tags = ['tools'];
 handler.command = ['ci', 'channelinfo', 'cinfo'];
 
