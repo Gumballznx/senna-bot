@@ -4,7 +4,7 @@ let handler = async function (m, { conn, text, usedPrefix }) {
   if (text) {
     chat.rules = text
     m.reply(`✅ Se estableció las *Normas del Grupo*`)
-  } else throw `✳️ Insira las Normas del Grupo`
+  } else throw `✳️ Ingresa las Normas del Grupo`
 
 }
 handler.help = ['setrules <text>']

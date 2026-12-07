@@ -123,7 +123,7 @@ let handler = async (m, { conn, usedPrefix: _p, __dirname }) => {
     m.react('📚')
 
   } catch (e) {
-    conn.reply(m.chat, '❎ Desculpe, o menu encontrou um erro', m)
+    conn.reply(m.chat, '❎ Lo siento, el menú encontró un error', m)
     throw e
   }
 }

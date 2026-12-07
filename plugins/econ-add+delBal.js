@@ -8,8 +8,8 @@ let handler = async (m, { conn, text, args, usedPrefix, command }) => {
     if (!(who in global.db.data.users)) throw `✳️ Usuario no registrado en mi DB`
   let txt = text.replace('@' + who.split`@`[0], '').trim()
 
-  if (!txt) return m.reply(`✳️Uso do comando\n\n📌Exemplo : *${usedPrefix + command}* @${m.sender.split`@`[0]} 20`, null, { mentions: [m.sender] })
-  if (isNaN(txt)) throw `🔢 Insira solo numeros`
+  if (!txt) return m.reply(`✳️ Uso del comando\n\n📌 Ejemplo : *${usedPrefix + command}* @${m.sender.split`@`[0]} 20`, null, { mentions: [m.sender] })
+  if (isNaN(txt)) throw `🔢 Ingresa solo números`
 
   let adx = parseInt(txt)
   if (adx < 1) throw '✳️ Mínimo es  *1*'
@@ -39,7 +39,7 @@ switch (type) {
  case 'add-di':
  case 'adddiamond':
   users[who].diamond += adx
-  await m.reply(`≡ *Diamantes Adicionado* 💎
+  await m.reply(`≡ *Diamantes Añadidos* 💎
 ┌──────────────
 ▢ *Total:* +${adx}
 └──────────────`)
@@ -48,7 +48,7 @@ switch (type) {
  case 'delxp':
  case 'removexp':
  case 'del-xp':
-  if (user.exp < adx) return m.reply(`❇️ @${who.split`@`[0]} Não tem *${adx} xp*`, null, { mentions: [who] })
+  if (user.exp < adx) return m.reply(`❇️ @${who.split`@`[0]} No tiene *${adx} xp*`, null, { mentions: [who] })
    users[who].exp -= adx
   await m.reply(`≡ *XP Removido* 🆙
 ┌──────────────
@@ -66,9 +66,9 @@ switch (type) {
  case 'deldi':
  case 'removedi':
  case 'del-di':
-  if (user.diamond < adx) return m.reply(`❇️ @${who.split`@`[0]} Não tem *${adx} Diamantes*`, null, { mentions: [who] })
+  if (user.diamond < adx) return m.reply(`❇️ @${who.split`@`[0]} No tiene *${adx} Diamantes*`, null, { mentions: [who] })
   users[who].diamond -= adx
-  await m.reply(`≡ *Diamantes Removido* 💎
+  await m.reply(`≡ *Diamantes Retirados* 💎
 ┌──────────────
 ▢ *Total:* -${adx}
 └──────────────`)
@@ -82,7 +82,7 @@ switch (type) {
  break
 
  case 'removelvl':
-  if (user.level < adx) return m.reply(`❇️ @${who.split`@`[0]} Não tem *${adx} Nivel*`, null, { mentions: [who] })
+  if (user.level < adx) return m.reply(`❇️ @${who.split`@`[0]} No tiene *${adx} Nivel*`, null, { mentions: [who] })
   users[who].level -= adx
   await m.reply(`≡ *REMOVE LEVEL*
 ┌──────────────

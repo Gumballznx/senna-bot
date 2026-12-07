@@ -11,14 +11,14 @@ let handler = async (m, { conn, usedPrefix, command, text }) => {
 ✳️ Uso do comando:
 ${usedPrefix + command} <nombre>
 
-📌 Exemplo:
+📌 Ejemplo:
 ${usedPrefix + command} main-menu
 `.trim())
   }
 
   if (!pluginNames.includes(text)) {
     return m.reply(`
-📌 Exemplo:
+📌 Ejemplo:
 ${usedPrefix + command} main-menu
 
 ≡ Lista de Plugins
@@ -44,7 +44,7 @@ ${pluginNames.map(name => `▢ ${name}`).join('\n')}
 
   } catch (err) {
     console.error(err)
-    m.reply('❎ Erro al enviar el plugin')
+    m.reply('❎ Error al enviar el plugin')
   }
 }
 

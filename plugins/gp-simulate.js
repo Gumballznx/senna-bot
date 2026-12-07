@@ -10,7 +10,7 @@ let handler = async (m, { conn, usedPrefix, command, args: [event], text }) => {
   ▢ demote
   └───────────
 
-  📌 Exemplo :
+  📌 Ejemplo :
 
   *${usedPrefix + command}* welcome @user`
 

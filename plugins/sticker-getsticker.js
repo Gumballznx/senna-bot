@@ -3,7 +3,7 @@ import fg from 'fg-senna'
 let handler = async (m, { conn, text, usedPrefix, command }) => {
 
 if (!text) {
-throw `✳️ Insira el texto
+throw `✳️ Ingresa el texto
 
 📌 Exemplo:
 ${usedPrefix + command} messi`
@@ -44,7 +44,7 @@ console.log('Error enviando sticker:', e)
 } catch (err) {
 
 console.error(err)
-m.reply('❎ Erro al buscar stickers')
+m.reply('❎ Error al buscar stickers')
 
 }
 

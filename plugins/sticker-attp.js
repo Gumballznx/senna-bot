@@ -1,7 +1,7 @@
 import { sticker } from '../lib/sticker.js'
 import { diamondCheck, diamondCharge } from '../lib/diamondCharge.js'
 let handler = async (m, { conn, text, usedPrefix, command, isPrems, isOwner }) => {
-	if (!text) throw `✳️ _Insira el texto_\n\n📌Exemplo *${usedPrefix + command}* dylux`
+	if (!text) throw `✳️ _Insira el texto_\n\n📌Ejemplo *${usedPrefix + command}* dylux`
 
 	diamondCheck(m, { isPrems, isOwner, usedPrefix })
      let stiker = await sticker(null, global.API('fgmods', '/api/maker/attp', { text }, 'apikey'), global.packname, global.author)

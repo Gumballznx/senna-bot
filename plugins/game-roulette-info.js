@@ -34,7 +34,7 @@ ${usedPrefix}roulette <cantidad> <espacio>
 • red
 • black
 
-🧪 *Exemplos*
+🧪 *Ejemplos*
 ${usedPrefix}roulette 200 odd
 ${usedPrefix}roulette 600 2nd
 ${usedPrefix}roulette 500 17

@@ -22,7 +22,7 @@ let str = `
 ▢ *🪙Coins:* ${bank.toLocaleString()}
 ▢ *💎Diamantes:* ${diamond.toLocaleString()}
 ▢ *🆙Nivel:* ${level}
-▢ *⬆️XP:* Total ${exp} (${user.exp - min} / ${xp})\n${math <= 0 ? `Listo para *${usedPrefix}levelup*` : `_*${math}xp*_ Falta para subir de Nivel`}
+▢ *⬆️XP:* Total ${exp} (${user.exp - min} / ${xp})\n${math <= 0 ? `Listo para *${usedPrefix}levelup*` : `_*${math}xp*_ para subir de Nivel`}
 ▢ *🏆Rango:* ${role}
 ▢ *📇Registrado:* ${registered ? '✅': '❎'}
 ▢ *🎟️Premium:* ${premG ? '✅' : '❎'}

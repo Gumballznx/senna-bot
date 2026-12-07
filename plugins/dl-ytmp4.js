@@ -6,8 +6,8 @@ import { diamondCheck, diamondCharge } from '../lib/diamondCharge.js'
 
 
 let handler = async (m, { conn, args, usedPrefix, command, isPrems, isOwner }) => {
-    if (!args || !args[0]) throw `✳️ Exemplo :\n${usedPrefix + command} https://youtu.be/YzkTFFwxtXI`
-    if (!args[0].match(/youtu/gi)) throw `❎ Insira um link do YouTube válido`
+    if (!args || !args[0]) throw `✳️ Ejemplo :\n${usedPrefix + command} https://youtu.be/YzkTFFwxtXI`
+    if (!args[0].match(/youtu/gi)) throw `❎ Ingresa un enlace de YouTube válido`
 
     diamondCheck(m, { isPrems, isOwner, usedPrefix })
     let chat = global.db.data.chats[m.chat]
@@ -20,7 +20,7 @@ let handler = async (m, { conn, args, usedPrefix, command, isPrems, isOwner }) =
 
         let { filePath, size } = await downloadYT(args[0], 'video')
 
-        if (!fs.existsSync(filePath)) throw new Error('Falha ao baixar o arquivo')
+        if (!fs.existsSync(filePath)) throw new Error('Fallo al descargar el archivo')
 
         const pol = policyFor({ isOwner, isPrems })
         const limit = Math.round(pol.limitBytes / 1048576)
@@ -28,12 +28,12 @@ let handler = async (m, { conn, args, usedPrefix, command, isPrems, isOwner }) =
 
         if (isLimit) {
             fs.unlinkSync(filePath)
-            return m.reply(`❎ *FG YTDL*\n\n▢ *⚖️ Tamanho*: ${(size / (1024 * 1024)).toFixed(2)} MB\n▢ _Supera o limite de download_ *+${limit} MB*${pol.limitHint}`)
+            return m.reply(`❎ *FG YTDL*\n\n▢ *⚖️ Tamaño*: ${(size / (1024 * 1024)).toFixed(2)} MB\n▢ _Supera el límite de descarga_ *+${limit} MB*${pol.limitHint}`)
         }
 
         await sendVideoSmart(conn, m.chat, filePath, title + '.mp4', `≡  *FG YTDL*
 
-*📌 Titulo:* ${title}`, m)
+*📌 Título:* ${title}`, m)
 
         fs.unlinkSync(filePath)
         diamondCharge(m, { isPrems, isOwner }, 1)
@@ -41,7 +41,7 @@ let handler = async (m, { conn, args, usedPrefix, command, isPrems, isOwner }) =
 
     } catch (e) {
         console.error('[ytmp4] Erro:', e.message || e)
-        await m.reply(`❎ Erro ao baixar: ${e.message || 'Falha no processamento'}`)
+        await m.reply(`❎ Error al descargar: ${e.message || 'Fallo en el procesamiento'}`)
     }
 }
 

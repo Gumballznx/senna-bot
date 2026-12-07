@@ -52,7 +52,7 @@ let handler = async (m, { conn, args, text, usedPrefix, command, isOwner }) => {
 
     const groupOnlyCmds = ['aluguel', 'licenca', 'addaluguel', 'delaluguel', 'resgatar', 'ativarlicenca']
     if (groupOnlyCmds.includes(command) && !m.isGroup) {
-        return m.reply(`⚠️ Este comando só pode ser utilizado dentro de um grupo!`)
+        return m.reply(`⚠️ ¡Este comando solo puede usarse dentro de un grupo!`)
     }
 
     const botJid = conn.user?.jid || (conn.user?.id ? conn.decodeJid(conn.user.id) : '')
@@ -61,34 +61,34 @@ let handler = async (m, { conn, args, text, usedPrefix, command, isOwner }) => {
 
     // Modo aluguel desligado: avisa isso primeiro e não manda o texto de licença (nem gasta o código no .resgatar)
     if (!isRestrict && ['aluguel', 'licenca', 'resgatar', 'ativarlicenca'].includes(command)) {
-        return m.reply(`🔓 *O modo aluguel não está ativo neste bot.*\n\nTodos os grupos usam o bot livremente, sem precisar de licença.${isOwner ? `\n\n_Para ligar: *${usedPrefix}on aluguel*_` : ''}`)
+        return m.reply(`🔓 *El modo alquiler no está activo en este bot.*\n\nTodos los grupos usan el bot libremente, sin necesidad de licencia.${isOwner ? `\n\n_Para activarlo: *${usedPrefix}on aluguel*_` : ''}`)
     }
 
     if (command === 'aluguel' || command === 'licenca') {
 
         if (chat.expired === -1) {
-            return m.reply(`🟢 *Status da Licença:* Permanente / Vitalícia\n📅 *Vencimento:* Nunca expira\n⏳ *Tempo restante:* Ilimitado`)
+            return m.reply(`🟢 *Estado de la licencia:* Permanente / Vitalicia\n📅 *Vencimiento:* Nunca expira\n⏳ *Tiempo restante:* Ilimitado`)
         }
 
         let remaining = (chat.expired || 0) - Date.now()
         if (chat.expired && chat.expired > 0 && remaining > 0) {
             let dateStr = new Date(chat.expired).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' })
             let durationStr = formatDuration(remaining)
-            return m.reply(`🟢 *Status da Licença:* Ativa\n📅 *Vence em:* ${dateStr} (Brasília)\n⏳ *Tempo restante:* ${durationStr}`)
+            return m.reply(`🟢 *Estado de la licencia:* Activa\n📅 *Vence el:* ${dateStr} (Brasilia)\n⏳ *Tiempo restante:* ${durationStr}`)
         }
 
         if (chat.expired && remaining <= 0 && chat.expired !== 0) {
-            return m.reply(`🔴 *Status da Licença:* Expirada!\n\n_Para renovar ou ativar uma licença, digite:_\n*${usedPrefix}resgatar SENNA-XXXX-XXXX-XXXX*\n_Ou envie o código diretamente no grupo._`)
+            return m.reply(`🔴 *Estado de la licencia:* ¡Expirada!\n\n_Para renovar o activar una licencia, escribe:_\n*${usedPrefix}resgatar SENNA-XXXX-XXXX-XXXX*\n_O envía el código directamente en el grupo._`)
         }
 
-        return m.reply(`ℹ️ *Status da Licença:* Este grupo não possui licença ativa.\n📌 *Modo do Bot:* ${isRestrict ? '🔒 Exige Licença (Comandos restritos)' : '🔓 Livre para todos os grupos'}\n\n_Para ativar uma licença, use:_\n*${usedPrefix}resgatar SENNA-XXXX-XXXX-XXXX*`)
+        return m.reply(`ℹ️ *Estado de la licencia:* Este grupo no tiene licencia activa.\n📌 *Modo del bot:* ${isRestrict ? '🔒 Exige licencia (comandos restringidos)' : '🔓 Libre para todos los grupos'}\n\n_Para activar una licencia, usa:_\n*${usedPrefix}resgatar SENNA-XXXX-XXXX-XXXX*`)
     }
 
     if (command === 'resgatar' || command === 'ativarlicenca') {
         let code = (args[0] || '').trim().toUpperCase()
-        if (!code) return m.reply(`✳️ *Como resgatar:*\n${usedPrefix + command} SENNA-XXXX-XXXX-XXXX\n\n_Ou simplesmente envie o código diretamente no grupo._`)
+        if (!code) return m.reply(`✳️ *Cómo canjear:*\n${usedPrefix + command} SENNA-XXXX-XXXX-XXXX\n\n_O simplemente envía el código directamente en el grupo._`)
         if (!global.db.data.licenses[code]) {
-            return m.reply(`❌ *Licença inválida ou já utilizada!* Verifique se digitou o código corretamente.`)
+            return m.reply(`❌ *¡Licencia inválida o ya utilizada!* Verifica que escribiste el código correctamente.`)
         }
 
         let license = global.db.data.licenses[code]
@@ -97,7 +97,7 @@ let handler = async (m, { conn, args, text, usedPrefix, command, isOwner }) => {
 
         if (Date.now() - created > 24 * 60 * 60 * 1000) {
             delete global.db.data.licenses[code]
-            return m.reply(`🔴 *Licença expirada!* Esta licença foi gerada há mais de 24 horas e não foi utilizada a tempo.`)
+            return m.reply(`🔴 *¡Licencia expirada!* Esta licencia fue generada hace más de 24 horas y no se usó a tiempo.`)
         }
 
         if (duration === -1) {
@@ -117,15 +117,15 @@ let handler = async (m, { conn, args, text, usedPrefix, command, isOwner }) => {
         let dateStr = chat.expired === -1 ? 'Nunca expira (Permanente)' : new Date(chat.expired).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' })
         let durationStr = duration === -1 ? 'Permanente' : formatDuration(duration)
 
-        return m.reply(`✅ *LICENÇA ATIVADA COM SUCESSO!*\n\n🔑 *Código:* ${code}\n⏳ *Duração adicionada:* ${durationStr}\n📅 *Novo vencimento:* ${dateStr}\n\nO bot agora está liberado para este grupo!`)
+        return m.reply(`✅ *¡LICENCIA ACTIVADA CON ÉXITO!*\n\n🔑 *Código:* ${code}\n⏳ *Duración añadida:* ${durationStr}\n📅 *Nuevo vencimiento:* ${dateStr}\n\n¡El bot ahora está habilitado para este grupo!`)
     }
 
     if (command === 'addaluguel') {
         if (!isOwner) return global.dfail('owner', m, conn)
-        if (!args[0]) return m.reply(`✳️ *Como usar:*\n${usedPrefix + command} <duração>\n\n*Exemplos:*\n${usedPrefix + command} 30d\n${usedPrefix + command} permanente\n\n*Sufixos:* s, m, h, d, a ou "permanente"`)
+        if (!args[0]) return m.reply(`✳️ *Cómo usar:*\n${usedPrefix + command} <duración>\n\n*Ejemplos:*\n${usedPrefix + command} 30d\n${usedPrefix + command} permanente\n\n*Sufijos:* s, m, h, d, a o "permanente"`)
 
         let duration = parseDuration(args[0])
-        if (duration === null) return m.reply(`❌ *Duração inválida!* Use números seguidos por s, m, h, d, a ou digite "permanente".`)
+        if (duration === null) return m.reply(`❌ *¡Duración inválida!* Usa números seguidos de s, m, h, d, a o escribe "permanente".`)
 
         if (duration === -1) {
             chat.expired = -1
@@ -147,15 +147,15 @@ let handler = async (m, { conn, args, text, usedPrefix, command, isOwner }) => {
     if (command === 'delaluguel') {
         if (!isOwner) return global.dfail('owner', m, conn)
         chat.expired = 0
-        m.reply(`✅ *Aluguel removido deste grupo!*`)
+        m.reply(`✅ *¡Alquiler eliminado de este grupo!*`)
     }
 
     if (command === 'gerarlicenca' || command === 'genkey') {
         if (!isOwner) return global.dfail('owner', m, conn)
-        if (!args[0]) return m.reply(`✳️ *Como usar:*\n${usedPrefix + command} <duração>\n\n*Exemplos:*\n${usedPrefix + command} 30d\n${usedPrefix + command} permanente`)
+        if (!args[0]) return m.reply(`✳️ *Cómo usar:*\n${usedPrefix + command} <duración>\n\n*Ejemplos:*\n${usedPrefix + command} 30d\n${usedPrefix + command} permanente`)
 
         let duration = parseDuration(args[0])
-        if (duration === null) return m.reply(`❌ *Duração inválida!* Use números seguidos por s, m, h, d, a ou digite "permanente".`)
+        if (duration === null) return m.reply(`❌ *¡Duración inválida!* Usa números seguidos de s, m, h, d, a o escribe "permanente".`)
 
         let key = generateLicenseKey()
         global.db.data.licenses[key] = {
@@ -164,7 +164,7 @@ let handler = async (m, { conn, args, text, usedPrefix, command, isOwner }) => {
         }
 
         let durLabel = duration === -1 ? 'permanente' : args[0]
-        m.reply(`🔑 *LICENÇA GERADA COM SUCESSO!*\n\n*Código:* \`${key}\`\n*Duração:* ${durLabel}\n*Expira para resgate:* em 24 horas\n\n_Envie esse código no grupo que deseja ativar o bot._`)
+        m.reply(`🔑 *¡LICENCIA GENERADA CON ÉXITO!*\n\n*Código:* \`${key}\`\n*Duración:* ${durLabel}\n*Expira para canje:* en 24 horas\n\n_Envía este código en el grupo donde quieres activar el bot._`)
     }
 
     if (command === 'licencas' || command === 'listkeys') {
@@ -181,9 +181,9 @@ let handler = async (m, { conn, args, text, usedPrefix, command, isOwner }) => {
             return true
         })
 
-        if (keys.length === 0) return m.reply(`ℹ️ Não há licenças geradas e válidas no momento.`)
+        if (keys.length === 0) return m.reply(`ℹ️ No hay licencias generadas y válidas por el momento.`)
 
-        let text = `🔑 *LICENÇAS DISPONÍVEIS:* (Total: ${keys.length})\n\n`
+        let text = `🔑 *LICENCIAS DISPONIBLES:* (Total: ${keys.length})\n\n`
         keys.forEach((key, index) => {
             let lic = global.db.data.licenses[key]
             let dur = typeof lic === 'object' ? lic.duration : lic
@@ -192,7 +192,7 @@ let handler = async (m, { conn, args, text, usedPrefix, command, isOwner }) => {
 
             let durLabel = dur === -1 ? 'Permanente' : formatDuration(dur)
             text += `*${index + 1}.* \`${key}\` (${durLabel})\n`
-            text += `   ⏳ *Expira para resgate em:* ${formatDuration(timeRemaining)}\n\n`
+            text += `   ⏳ *Expira para canje en:* ${formatDuration(timeRemaining)}\n\n`
         })
         m.reply(text.trim())
     }
@@ -200,9 +200,9 @@ let handler = async (m, { conn, args, text, usedPrefix, command, isOwner }) => {
     if (command === 'listargrupos' || command === 'grupos') {
         if (!isOwner) return global.dfail('owner', m, conn)
         let chats = Object.keys(global.db.data.chats).filter(jid => jid.endsWith('@g.us'))
-        if (chats.length === 0) return m.reply(`ℹ️ Não há registros de grupos no banco de dados.`)
+        if (chats.length === 0) return m.reply(`ℹ️ No hay registros de grupos en la base de datos.`)
 
-        let text = `👥 *GRUPOS NO BANCO DE DADOS:* (Total: ${chats.length})\n\n`
+        let text = `👥 *GRUPOS EN LA BASE DE DATOS:* (Total: ${chats.length})\n\n`
         chats.forEach((jid, index) => {
             let chat = global.db.data.chats[jid]
             let exp = chat.expired
@@ -210,13 +210,13 @@ let handler = async (m, { conn, args, text, usedPrefix, command, isOwner }) => {
             if (exp === -1) {
                 status = 'Permanente'
             } else if (!exp || exp === 0) {
-                status = 'Sem aluguel'
+                status = 'Sin alquiler'
             } else if (Date.now() > exp) {
                 status = 'Expirado'
             } else {
-                status = `Ativo (Restam ${formatDuration(exp - Date.now())})`
+                status = `Activo (Quedan ${formatDuration(exp - Date.now())})`
             }
-            text += `${index + 1}. *Nome:* ${chat.name || 'Desconhecido'}\n   *JID:* \`${jid}\`\n   *Status:* ${status}\n\n`
+            text += `${index + 1}. *Nombre:* ${chat.name || 'Desconocido'}\n   *JID:* \`${jid}\`\n   *Estado:* ${status}\n\n`
         })
         m.reply(text.trim())
     }

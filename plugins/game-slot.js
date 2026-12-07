@@ -10,9 +10,9 @@ let handler = async (m, { conn, args, usedPrefix, command }) => {
     if (isNaN(args[0])) throw fa
     let apuesta = parseInt(args[0])
     let user = global.db.data.users[m.sender]
-    if (new Date - user.lastslot < cooldown) throw `⏳ Ya has realizado una apuesta. Aguarde *${msToTime((user.lastslot + cooldown) - new Date())}*`
+    if (new Date - user.lastslot < cooldown) throw `⏳ Ya has realizado una apuesta. Espera *${msToTime((user.lastslot + cooldown) - new Date())}*`
     if (apuesta < 100) throw `✳️ La cantidad de la apuesta debe ser mayor a *100 🪙*`
-    if (user.coin < apuesta)throw `✳️ Você não tem suficientes *Coins* para jugar`
+    if (user.coin < apuesta)throw `✳️ No tienes suficientes *Coins* para jugar`
    if (maxap < apuesta) return m.reply(`🎰 La cantidad de apuesta supera el límite máximo de *${maxap} 🪙*`)
 
     let emojis = ["🕊️", "🦀", "🦎"];

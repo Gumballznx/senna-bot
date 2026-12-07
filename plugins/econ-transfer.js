@@ -1,9 +1,9 @@
 let handler = async (m, { conn, args, usedPrefix, command }) => {
 
-let exa = `✳️ Uso do comando
+let exa = `✳️ Uso del comando
 *${usedPrefix + command}*  [Tipo] [Monto] [@user]
 
-📌 Exemplo :
+📌 Ejemplo :
 *${usedPrefix + command}* coin 65 @${m.sender.split('@')[0]}
 
 📍 Artículos transferibles

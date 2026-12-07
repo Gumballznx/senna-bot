@@ -12,15 +12,15 @@ let handler = async (m, { conn, text, usedPrefix, command }) => {
     }
 
     if (!user) {
-        return m.reply(`✳️ Mencione o usuário ou responda a uma de suas mensagens\n\n📌 Exemplo: ${usedPrefix + command} @user`)
+        return m.reply(`✳️ Menciona al usuario o responde a uno de sus mensajes\n\n📌 Ejemplo: ${usedPrefix + command} @user`)
     }
 
     const { displayJid, changed } = await setUserBanned(conn, user, m.isGroup ? m.chat : undefined, true)
     let number = displayJid.split('@')[0]
     if (!changed) {
-        return conn.reply(m.chat, `⚠️ JÁ ESTAVA BANIDO\n\n───────────\n@${number} já estava banido, nada foi alterado.`, m, { mentions: [displayJid] })
+        return conn.reply(m.chat, `⚠️ YA ESTABA BANEADO\n\n───────────\n@${number} ya estaba baneado, no se cambió nada.`, m, { mentions: [displayJid] })
     }
-    conn.reply(m.chat, `✅ BANIDO\n\n───────────\n@${number} Já não poderá usar meus comandos!`, m, { mentions: [displayJid] })
+    conn.reply(m.chat, `✅ BANEADO\n\n───────────\n¡@${number} ya no podrá usar mis comandos!`, m, { mentions: [displayJid] })
 }
 handler.help = ['ban @user']
 handler.tags = ['owner']

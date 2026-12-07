@@ -128,7 +128,7 @@ conn.isSubBot = true
 if (methodCode && !conn.authState.creds.registered) {
 
 if (!phoneNumber) {
-  await parent.reply(m.chat, `❌ Não consegui pegar o seu número para gerar o código.\n\nUse o QR code: *${usedPrefix + command} qr*`, m)
+  await parent.reply(m.chat, `❌ No pude obtener tu número para generar el código.\n\nUsa el código QR: *${usedPrefix + command} qr*`, m)
   return
 }
 
@@ -167,7 +167,7 @@ clearTimeout(pairingTimer)
 try { conn.ev.removeAllListeners() } catch {}
 try { conn.ws.close() } catch {}
 try { fs.rmSync(`./bebots/${authFolderB}`, { recursive: true, force: true }) } catch {}
-await say({ text: `❌ *Não consegui gerar o código de conexão* (${err?.message || 'erro desconhecido'}).\n\nO WhatsApp pode estar limitando pedidos de código para este número. Espere alguns minutos e envie *${usedPrefix + command}* de novo, ou use *${usedPrefix + command} qr*.` })
+await say({ text: `❌ *No pude generar el código de conexión* (${err?.message || 'error desconocido'}).\n\nWhatsApp puede estar limitando las solicitudes de código para este número. Espera unos minutos y envía *${usedPrefix + command}* de nuevo, o usa *${usedPrefix + command} qr*.` })
 }
 
 }, 3000)
@@ -182,7 +182,7 @@ if (!restoring && !conn.authState?.creds?.registered) {
     try { conn.ev.removeAllListeners() } catch {}
     try { conn.ws.close() } catch {}
     try { fs.rmSync(`./bebots/${authFolderB}`, { recursive: true, force: true }) } catch {}
-    await say({ text: `⌛ *O ${wantQr ? 'QR code' : 'código de conexão'} expirou sem ser usado.*\n\nPara tentar de novo, envie *${usedPrefix + command}${wantQr ? ' qr' : ''}*.` })
+    await say({ text: `⌛ *El ${wantQr ? 'código QR' : 'código de conexión'} expiró sin ser usado.*\n\nPara intentarlo de nuevo, envía *${usedPrefix + command}${wantQr ? ' qr' : ''}*.` })
   }, 150000)
 }
 
@@ -201,14 +201,14 @@ if (qr && wantQr) {
   if (qrSent === 1) {
     try {
       const png = await QRCode.toBuffer(qr, { scale: 8, margin: 2 })
-      await say({ image: png, caption: `📷 *QR code de conexão*\n\n1. Abra o WhatsApp no *outro* celular\n2. Aparelhos conectados → Conectar um aparelho\n3. Escaneie este QR\n\n⚠️ Ele expira em ~60 s. Se expirar, é só pedir outro com *${usedPrefix + command} qr*.` })
+      await say({ image: png, caption: `📷 *Código QR de conexión*\n\n1. Abre WhatsApp en *otro* celular\n2. Dispositivos vinculados → Vincular un dispositivo\n3. Escanea este QR\n\n⚠️ Expira en ~60 s. Si expira, solo pide otro con *${usedPrefix + command} qr*.` })
     } catch (e) { console.log('Erro enviando QR:', e.message) }
   } else {
     aborted = true
     try { conn.ev.removeAllListeners() } catch {}
     try { conn.ws.close() } catch {}
     try { fs.rmSync(`./bebots/${authFolderB}`, { recursive: true, force: true }) } catch {}
-    await say({ text: `⌛ O QR code expirou.\n\nPara tentar de novo, envie *${usedPrefix + command} qr*.` })
+    await say({ text: `⌛ El código QR expiró.\n\nPara intentarlo de nuevo, envía *${usedPrefix + command} qr*.` })
     return
   }
 }
@@ -230,43 +230,43 @@ if (connection === "close" && !aborted) {
     if (apagar) try { fs.rmSync(`./bebots/${authFolderB}`, { recursive: true, force: true }) } catch {}
     if (msg) await say({ text: msg })
   }
-  const de = `Para tentar de novo, envie *${usedPrefix + command}${wantQr ? ' qr' : ''}*.`
+  const de = `Para intentarlo de nuevo, envía *${usedPrefix + command}${wantQr ? ' qr' : ''}*.`
 
   // Nunca chegou a conectar: o código/QR não foi usado a tempo ou o pareamento foi cancelado
   if (code === DisconnectReason.loggedOut && emPareamento) {
     console.log(`[sub-bot ${authFolderB}] pareamento não concluído (código ${code})`)
-    return encerrar(`⌛ *O ${wantQr ? 'QR code' : 'código de conexão'} expirou sem ser usado* (ou o pareamento foi cancelado no celular).\n\n${de}`)
+    return encerrar(`⌛ *El ${wantQr ? 'código QR' : 'código de conexión'} expiró sin ser usado* (o la vinculación fue cancelada en el celular).\n\n${de}`)
   }
 
   // Já tinha conectado e a pessoa removeu o aparelho no WhatsApp: a sessão não vale mais
   if (code === DisconnectReason.loggedOut) {
     console.log(`[sub-bot ${authFolderB}] deslogado, sessão removida`)
-    return encerrar(`⛔ *Este sub-bot foi desconectado do WhatsApp* (o aparelho foi removido em "Aparelhos conectados").\n\nPara conectar de novo, envie *${usedPrefix + command}*.`)
+    return encerrar(`⛔ *Este sub-bot fue desconectado de WhatsApp* (el dispositivo fue eliminado de "Dispositivos vinculados").\n\nPara conectar de nuevo, envía *${usedPrefix + command}*.`)
   }
 
   // Outra sessão assumiu a conexão (440): não insiste, senão as duas ficam se derrubando
   if (code === DisconnectReason.connectionReplaced) {
     console.log(`[sub-bot ${authFolderB}] conexão substituída por outra sessão; parei de reconectar`)
-    return encerrar(`⚠️ *Outra sessão assumiu a conexão deste sub-bot* (o mesmo número foi conectado em outro lugar).\n\nSe foi sem querer, envie *${usedPrefix + command} ${authFolderB}* para reconectar.`, false)
+    return encerrar(`⚠️ *Otra sesión tomó la conexión de este sub-bot* (el mismo número fue conectado en otro lugar).\n\nSi fue sin querer, envía *${usedPrefix + command} ${authFolderB}* para reconectar.`, false)
   }
 
   // Número bloqueado pelo WhatsApp
   if (code === DisconnectReason.forbidden) {
     console.log(`[sub-bot ${authFolderB}] WhatsApp recusou (403)`)
-    return encerrar(`🚫 *O WhatsApp recusou a conexão deste número* (acesso negado).\n\nEle pode estar restrito ou banido. Espere um pouco ou tente com outro número.`, emPareamento)
+    return encerrar(`🚫 *WhatsApp rechazó la conexión de este número* (acceso denegado).\n\nPuede estar restringido o baneado. Espera un poco o prueba con otro número.`, emPareamento)
   }
 
   // Sessão corrompida / incompatível: precisa refazer
   if (code === DisconnectReason.badSession || code === DisconnectReason.multideviceMismatch) {
     console.log(`[sub-bot ${authFolderB}] sessão inválida (código ${code})`)
-    return encerrar(`⚠️ *A sessão deste sub-bot ficou inválida* (código ${code}).\n\nEla foi apagada. Para conectar de novo, envie *${usedPrefix + command}*.`)
+    return encerrar(`⚠️ *La sesión de este sub-bot quedó inválida* (código ${code}).\n\nFue eliminada. Para conectar de nuevo, envía *${usedPrefix + command}*.`)
   }
 
   // Qualquer outra queda (rede, 408, 428, 515...): tenta de novo com espera crescente
   if (reconnects >= 10) {
     aborted = true
     console.log(`[sub-bot ${authFolderB}] desisti depois de ${reconnects} tentativas`)
-    await say({ text: `⛔ *O sub-bot caiu e não consegui reconectar* (última causa: ${motivoQueda(code)}, ${reconnects} tentativas).\n\nEnvie *${usedPrefix + command} ${authFolderB}* para tentar de novo.` })
+    await say({ text: `⛔ *El sub-bot se cayó y no pude reconectar* (última causa: ${motivoQueda(code)}, ${reconnects} intentos).\n\nEnvía *${usedPrefix + command} ${authFolderB}* para intentarlo de nuevo.` })
     return
   }
   if (!reconnectTimer) {
@@ -302,7 +302,7 @@ if (!announced) {
     await say({
       text: reuseId
         ? `✅ *Sub-bot reconectado!*\n\n🤖 wa.me/${numeroClone}`
-        : `✅ *Sub-bot conectado com sucesso!*\n\n🤖 Número: wa.me/${numeroClone}\n\nEm alguns segundos eu te mando o *ID* para reconectar depois.`
+        : `✅ *¡Sub-bot conectado con éxito!*\n\n🤖 Número: wa.me/${numeroClone}\n\nEn unos segundos te envío el *ID* para reconectar después.`
     })
 
     // 2) Log para o canal do dono (só se estiver configurado)
@@ -317,7 +317,7 @@ if (!announced) {
     if (!reuseId && jidClone) {
       try {
         await sleep(5000)
-        await parent.sendMessage(jidClone, { text: "✅ Sub-bot conectado com sucesso!\n\nGuarde o ID abaixo: com ele você reconecta depois." })
+        await parent.sendMessage(jidClone, { text: "✅ ¡Sub-bot conectado con éxito!\n\nGuarda el ID de abajo: con él puedes reconectar después." })
         await parent.sendMessage(jidClone, { text: `${usedPrefix + command} ${authFolderB}` })
       } catch (e) { console.log('Erro enviando ID de reconexão:', e.message) }
     }
@@ -416,8 +416,8 @@ export default handler
 
 // Motivo legível para um código de desconexão do WhatsApp
 function motivoQueda(code) {
-  const mapa = { 408: 'tempo esgotado / sem rede', 428: 'conexão encerrada pelo WhatsApp', 440: 'outra sessão assumiu', 500: 'sessão inválida', 503: 'WhatsApp indisponível', 515: 'reinício necessário', 401: 'aparelho removido', 403: 'acesso negado', 411: 'sessão incompatível' }
-  return mapa[code] ? `${mapa[code]} (${code})` : `código ${code || 'desconhecido'}`
+  const mapa = { 408: 'tiempo agotado / sin red', 428: 'conexión cerrada por WhatsApp', 440: 'otra sesión tomó la conexión', 500: 'sesión inválida', 503: 'WhatsApp no disponible', 515: 'reinicio necesario', 401: 'dispositivo eliminado', 403: 'acceso denegado', 411: 'sesión incompatible' }
+  return mapa[code] ? `${mapa[code]} (${code})` : `código ${code || 'desconocido'}`
 }
 
 function sleep(ms) {

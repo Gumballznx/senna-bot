@@ -12,7 +12,7 @@ let handler = async (m, { conn, args }) => {
     data.weekly = Number(0)
 
   })
-  m.reply(`✅ A economia foi reiniciada del bot`)
+  m.reply(`✅ La economía del bot fue reiniciada`)
 }
 
 handler.command = /^(resetbalance|resetbal|reseteconomia)$/i

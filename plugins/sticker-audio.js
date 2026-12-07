@@ -18,19 +18,19 @@ patchAudioStickerProto()
 function formatUsage(usedPrefix, command, pending) {
   let pendingInfo = ''
   if (pending?.type === 'sticker') {
-    pendingInfo = `\n\n📌 *Você já tem uma figurinha salva!* Agora responda a um *áudio* com *${usedPrefix + command}*.`
+    pendingInfo = `\n\n📌 *¡Ya tienes un sticker guardado!* Ahora responde a un *audio* con *${usedPrefix + command}*.`
   } else if (pending?.type === 'audio') {
-    pendingInfo = `\n\n📌 *Você já tem um áudio salvo!* Agora envie ou responda a uma *figurinha, imagem ou vídeo* com *${usedPrefix + command}*.`
+    pendingInfo = `\n\n📌 *¡Ya tienes un audio guardado!* Ahora envía o responde a un *sticker, imagen o video* con *${usedPrefix + command}*.`
   }
 
-  return `🔊 *Sticker com Áudio*\n\nComo usar *${usedPrefix + command}*:\n` +
-    `• *Vídeo direto (1 passo):* responda a um vídeo com som usando *${usedPrefix + command}*\n` +
-    `• *Sticker/Imagem + Áudio (2 passos):*\n` +
-    `  1. Responda a uma figurinha ou imagem com *${usedPrefix + command}*\n` +
-    `  2. Responda a um áudio (até 10s) com *${usedPrefix + command}*\n` +
-    `• *Trecho específico:* *${usedPrefix + command} 0:10* ou *${usedPrefix + command} 0:05 0:15*\n` +
+  return `🔊 *Sticker con Audio*\n\nCómo usar *${usedPrefix + command}*:\n` +
+    `• *Video directo (1 paso):* responde a un video con sonido usando *${usedPrefix + command}*\n` +
+    `• *Sticker/Imagen + Audio (2 pasos):*\n` +
+    `  1. Responde a un sticker o imagen con *${usedPrefix + command}*\n` +
+    `  2. Responde a un audio (hasta 10s) con *${usedPrefix + command}*\n` +
+    `• *Fragmento específico:* *${usedPrefix + command} 0:10* ou *${usedPrefix + command} 0:05 0:15*\n` +
     `• *Pack personalizado:* *${usedPrefix + command} Pack|Autor*\n` +
-    `• *Limpar seleção:* *${usedPrefix + command} limpar*` +
+    `• *Limpiar selección:* *${usedPrefix + command} limpiar*` +
     pendingInfo
 }
 
@@ -73,8 +73,8 @@ let handler = async (m, { conn, text, usedPrefix, command, isPrems, isOwner }) =
   if (parsed.action === 'clear') {
     const cleared = clearPendingAudioSticker(chatId, userId)
     return m.reply(cleared
-      ? '🗑️ Mídia salva limpa com sucesso.'
-      : 'ℹ️ Você não tinha nenhuma mídia pendente para sticker com áudio.')
+      ? '🗑️ Archivo guardado eliminado con éxito.'
+      : 'ℹ️ No tenías ningún archivo pendiente para sticker con audio.')
   }
 
   const pending = getPendingAudioSticker(chatId, userId)
@@ -98,9 +98,9 @@ let handler = async (m, { conn, text, usedPrefix, command, isPrems, isOwner }) =
   const buffer = await downloadTargetBuffer(conn, m, target)
   if (!buffer || buffer.length === 0) {
     if (isViewOnce) {
-      throw `⚠️ Essa é uma mídia de *visualização única* e o WhatsApp não entregou o conteúdo dela para o bot.\n\nPeça para reenviar normalmente e use *${usedPrefix + command}*.`
+      throw `⚠️ Ese es un archivo de *visualización única* y WhatsApp no entregó su contenido al bot.\n\nPide que lo reenvíen normalmente y usa *${usedPrefix + command}*.`
     }
-    throw `❌ Não consegui baixar a mídia. Responda a uma figurinha, imagem, vídeo ou áudio com *${usedPrefix + command}*.`
+    throw `❌ No pude descargar el archivo. Responde a un sticker, imagen, video o audio con *${usedPrefix + command}*.`
   }
 
   if (typeof m.react === 'function') m.react('⏳')
@@ -148,7 +148,7 @@ let handler = async (m, { conn, text, usedPrefix, command, isPrems, isOwner }) =
 
       setPendingAudioSticker(chatId, userId, { type: 'sticker', data: assets.webpData })
       if (typeof m.react === 'function') m.react('🎵')
-      return m.reply(`✅ Vídeo convertido para figurinha (sem áudio detectado)!\n\nAgora responda a um *áudio* (até 10s) com *${usedPrefix + command}* para finalizar.`)
+      return m.reply(`✅ ¡Video convertido a sticker (sin audio detectado)!\n\nAhora responde a un *audio* (hasta 10s) con *${usedPrefix + command}* para finalizar.`)
     }
 
     if (target.kind === 'sticker' || target.kind === 'image') {
@@ -172,7 +172,7 @@ let handler = async (m, { conn, text, usedPrefix, command, isPrems, isOwner }) =
 
       setPendingAudioSticker(chatId, userId, { type: 'sticker', data: webpData })
       if (typeof m.react === 'function') m.react('🎵')
-      return m.reply(`✅ ${target.kind === 'sticker' ? 'Figurinha' : 'Imagem'} salva!\n\nAgora responda a um *áudio* (até 10s) com *${usedPrefix + command}* para criar seu sticker com áudio.`)
+      return m.reply(`✅ ${target.kind === 'sticker' ? 'Sticker' : 'Imagen'} guardado(a)!\n\nAhora responde a un *audio* (hasta 10s) con *${usedPrefix + command}* para crear tu sticker con audio.`)
     }
 
     if (target.kind === 'audio') {
@@ -196,18 +196,18 @@ let handler = async (m, { conn, text, usedPrefix, command, isPrems, isOwner }) =
 
       setPendingAudioSticker(chatId, userId, { type: 'audio', data: audioData })
       if (typeof m.react === 'function') m.react('🖼️')
-      return m.reply(`✅ Áudio salvo (${audioData.seconds}s)!\n\nAgora envie ou responda a uma *figurinha, imagem ou vídeo* com *${usedPrefix + command}* para gerar seu sticker com áudio.`)
+      return m.reply(`✅ ¡Audio guardado (${audioData.seconds}s)!\n\nAhora envía o responde a un *sticker, imagen o video* con *${usedPrefix + command}* para generar tu sticker con audio.`)
     }
   } catch (err) {
     if (typeof m.react === 'function') m.react('❌')
     if (err?.message === 'NO_AUDIO_STREAM') {
-      return m.reply('❌ Esse arquivo não contém nenhuma faixa de áudio válida.')
+      return m.reply('❌ Ese archivo no contiene ninguna pista de audio válida.')
     }
     if (err?.message === 'START_AFTER_END') {
-      return m.reply('❌ O tempo inicial informado é maior que a duração do áudio.')
+      return m.reply('❌ El tiempo inicial indicado es mayor que la duración del audio.')
     }
     console.error('[STICKER-AUDIO]', err)
-    return m.reply('❌ Ocorreu um erro ao gerar o sticker com áudio. Tente novamente.')
+    return m.reply('❌ Ocurrió un error al generar el sticker con audio. Inténtalo de nuevo.')
   }
 }
 

@@ -3,7 +3,7 @@ import fg from 'fg-senna'
 import { diamondCheck, diamondCharge } from '../lib/diamondCharge.js'
 let handler = async (m, { conn, text, usedPrefix, command, isPrems, isOwner }) => {
 
-    if (!text) throw `📌 Exemplo *${usedPrefix + command}* dylux`
+    if (!text) throw `📌 Ejemplo *${usedPrefix + command}* dylux`
     diamondCheck(m, { isPrems, isOwner, usedPrefix })
     let color = '2FFF2E'
     let res = await fg.ttp(text, color)

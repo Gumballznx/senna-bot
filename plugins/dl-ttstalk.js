@@ -2,7 +2,7 @@ import fg from "fg-senna"
 
 let handler = async (m, { conn, text }) => {
 
-  if (!text) throw `✳️ Insira un nombre de usuario de tiktok`
+  if (!text) throw `✳️ Ingresa un nombre de usuario de tiktok`
 
   try {
 
@@ -26,7 +26,7 @@ let handler = async (m, { conn, text }) => {
   } catch (e) {
 
     console.log(e)
-    m.reply(`✳️ Erro ao obter informações del usuario`)
+    m.reply(`✳️ Error al obtener información del usuario`)
 
   }
 

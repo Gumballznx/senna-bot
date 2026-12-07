@@ -12,7 +12,7 @@ let handler = async (m, { conn, usedPrefix, command, args, isOwner, isAdmin, isR
     type = 'public'
     if (!args[0]) {
       const currentSelf = bot.self || false
-      return m.reply(`🤖 *MODO PÚBLICO:*\n\n📌 *Status:* ${currentSelf ? '🔴 *Desativado (Privado / Self)*' : '🟢 *Ativado (Público)*'}\n\n*Como alterar:*\n• *${usedPrefix + command} on* -> Ativa modo público (todos podem usar)\n• *${usedPrefix + command} off* -> Ativa modo privado (apenas dono)`)
+      return m.reply(`🤖 *MODO PÚBLICO:*\n\n📌 *Estado:* ${currentSelf ? '🔴 *Desactivado (Privado / Self)*' : '🟢 *Activado (Público)*'}\n\n*Cómo cambiarlo:*\n• *${usedPrefix + command} on* -> Activa el modo público (todos pueden usarlo)\n• *${usedPrefix + command} off* -> Activa el modo privado (solo el dueño)`)
     }
     isEnable = /true|enable|(turn)?on|1/i.test(args[0] || '')
   }
@@ -20,8 +20,8 @@ let handler = async (m, { conn, usedPrefix, command, args, isOwner, isAdmin, isR
   let isAll = false, isUser = false
 
   const checkState = (current) => {
-    if (isEnable && current) return `⚠️ *${type.toUpperCase()}* já está *Ativado* neste grupo!`
-    if (!isEnable && !current) return `⚠️ *${type.toUpperCase()}* já está *Desativado* neste grupo!`
+    if (isEnable && current) return `⚠️ ¡*${type.toUpperCase()}* ya está *Activado* en este grupo!`
+    if (!isEnable && !current) return `⚠️ ¡*${type.toUpperCase()}* ya está *Desactivado* en este grupo!`
     return null
   }
 
@@ -71,7 +71,7 @@ let handler = async (m, { conn, usedPrefix, command, args, isOwner, isAdmin, isR
       if (!isROwner && !isOwner) return global.dfail('rowner', m, conn)
       const currentSelf = bot.self || false
       statusMsg = checkState(!currentSelf)
-      if (statusMsg) return m.reply(statusMsg.replace('neste grupo', 'no bot'))
+      if (statusMsg) return m.reply(statusMsg.replace('en este grupo', 'en el bot'))
       bot.self = !isEnable
       console.log(`[self] modo ${isEnable ? 'público' : 'PRIVADO'} em ${botJid} por ${m.sender}`)
       if (global.db && typeof global.db.write === 'function') {
@@ -121,7 +121,7 @@ let handler = async (m, { conn, usedPrefix, command, args, isOwner, isAdmin, isR
     case 'autolevelup':
       isUser = true
       statusMsg = checkState(user.autolevelup)
-      if (statusMsg) return m.reply(statusMsg.replace('neste grupo', 'para você'))
+      if (statusMsg) return m.reply(statusMsg.replace('en este grupo', 'para ti'))
       user.autolevelup = isEnable
       break
 
@@ -129,7 +129,7 @@ let handler = async (m, { conn, usedPrefix, command, args, isOwner, isAdmin, isR
     case 'autosimi':
       isUser = true
       statusMsg = checkState(user.chatbot)
-      if (statusMsg) return m.reply(statusMsg.replace('neste grupo', 'para você'))
+      if (statusMsg) return m.reply(statusMsg.replace('en este grupo', 'para ti'))
       user.chatbot = isEnable
       break
 
@@ -138,7 +138,7 @@ let handler = async (m, { conn, usedPrefix, command, args, isOwner, isAdmin, isR
       isAll = true
       if (!isOwner) return global.dfail('owner', m, conn)
       statusMsg = checkState(bot.restrict)
-      if (statusMsg) return m.reply(statusMsg.replace('neste grupo', 'no bot'))
+      if (statusMsg) return m.reply(statusMsg.replace('en este grupo', 'en el bot'))
       bot.restrict = isEnable
       break
 
@@ -146,7 +146,7 @@ let handler = async (m, { conn, usedPrefix, command, args, isOwner, isAdmin, isR
       isAll = true
       if (!isOwner) return global.dfail('owner', m, conn)
       statusMsg = checkState(bot.solopv)
-      if (statusMsg) return m.reply(statusMsg.replace('neste grupo', 'no bot'))
+      if (statusMsg) return m.reply(statusMsg.replace('en este grupo', 'en el bot'))
       bot.solopv = isEnable
       break
 
@@ -155,7 +155,7 @@ let handler = async (m, { conn, usedPrefix, command, args, isOwner, isAdmin, isR
       isAll = true
       if (!isOwner) return global.dfail('owner', m, conn)
       statusMsg = checkState(bot.sologp)
-      if (statusMsg) return m.reply(statusMsg.replace('neste grupo', 'no bot'))
+      if (statusMsg) return m.reply(statusMsg.replace('en este grupo', 'en el bot'))
       bot.sologp = isEnable
       break
 
@@ -164,7 +164,7 @@ let handler = async (m, { conn, usedPrefix, command, args, isOwner, isAdmin, isR
       isAll = true
       if (!isOwner) return global.dfail('owner', m, conn)
       statusMsg = checkState(bot.restrictgp)
-      if (statusMsg) return m.reply(statusMsg.replace('neste grupo', 'no bot'))
+      if (statusMsg) return m.reply(statusMsg.replace('en este grupo', 'en el bot'))
       bot.restrictgp = isEnable
       break
 
@@ -175,13 +175,13 @@ let handler = async (m, { conn, usedPrefix, command, args, isOwner, isAdmin, isR
       isAll = true
       if (!isOwner) return global.dfail('owner', m, conn)
       statusMsg = checkState(bot.botclone)
-      if (statusMsg) return m.reply(statusMsg.replace('neste grupo', 'no bot'))
+      if (statusMsg) return m.reply(statusMsg.replace('en este grupo', 'en el bot'))
       bot.botclone = isEnable
       break
 
     default:
       if (!/[01]/.test(command)) return m.reply(`
-≡ *LISTA DE OPÇÕES*
+≡ *LISTA DE OPCIONES*
 
 ┌─⊷ *ADMIN*
 ▢ welcome
@@ -193,11 +193,11 @@ let handler = async (m, { conn, usedPrefix, command, args, isOwner, isAdmin, isR
 ▢ captcha
 ▢ autodl
 └─────────────
-┌─⊷ *USUÁRIOS*
+┌─⊷ *USUARIOS*
 ▢ autolevelup
 ▢ chatbot
 └─────────────
-┌─⊷ *OWNER*
+┌─⊷ *PROPIETARIO*
 ▢ botclone
 ▢ antibotclone
 ▢ public
@@ -206,7 +206,7 @@ let handler = async (m, { conn, usedPrefix, command, args, isOwner, isAdmin, isR
 ▢ restrictgp
 └─────────────
 
-*📌 Exemplo:*
+*📌 Ejemplo:*
 *${usedPrefix}on* welcome
 *${usedPrefix}off* welcome
 `.trim(), null, fwc)
@@ -214,7 +214,7 @@ let handler = async (m, { conn, usedPrefix, command, args, isOwner, isAdmin, isR
   }
 
   m.reply(`
-✅ *${type.toUpperCase()}* agora está *${isEnable ? `Ativado` : `Desativado`}* ${isAll ? `para este bot` : isUser ? 'para você' : `para este grupo`}
+✅ *${type.toUpperCase()}* ahora está *${isEnable ? `Activado` : `Desactivado`}* ${isAll ? `para este bot` : isUser ? 'para ti' : `para este grupo`}
 `.trim(), null, fwc)
 
 }

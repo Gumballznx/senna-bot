@@ -1,6 +1,6 @@
 let handler = async (m) => {
   let uptime = clockString(process.uptime() * 1000)
-  m.reply(`🏮 *Tempo Ativo*\n\n${uptime}`, null, fwc)
+  m.reply(`🏮 *Tiempo Activo*\n\n${uptime}`, null, fwc)
 }
 handler.help = ['runtime']
 handler.tags = ['main']

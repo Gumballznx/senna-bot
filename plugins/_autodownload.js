@@ -65,11 +65,11 @@ async function autodl(m, { conn, isOwner, policy, tracker }) {
         }
         let user = global.db.data.users[m.sender]
         if (!user?.registered) {
-            m.reply(`🔞 Downloads +18 requerem registro de maioridade!\n\nRegistre-se usando:\n*.reg Nome+Idade+Gênero*\n(Exemplo: *.reg Carlos+20+M*)`)
+            m.reply(`🔞 ¡Las descargas +18 requieren registro de mayoría de edad!\n\nRegístrate usando:\n*.reg Nombre+Edad+Género*\n(Ejemplo: *.reg Carlos+20+M*)`)
             return false
         }
         if ((user.age || 0) < 18) {
-            m.reply(`🔞 Acesso negado: Você é menor de 18 anos!`)
+            m.reply(`🔞 Acceso denegado: ¡Eres menor de 18 años!`)
             return false
         }
         return true
@@ -120,7 +120,7 @@ async function autodl(m, { conn, isOwner, policy, tracker }) {
                         await new Promise(resolve => setTimeout(resolve, 1200))
                     }
                     if (data.result.images.length > 5) {
-                        await conn.reply(m.chat, `ℹ️ Mostrando 5 de ${data.result.images.length} fotos do carrossel para evitar flood.`, m)
+                        await conn.reply(m.chat, `ℹ️ Mostrando 5 de ${data.result.images.length} fotos del carrusel para evitar flood.`, m)
                     }
                     success = true
                     m.react(done)
@@ -156,11 +156,11 @@ async function autodl(m, { conn, isOwner, policy, tracker }) {
                 }
             }
 
-            if (!success) throw new Error('Não foi possível obter o link do vídeo TikTok')
+            if (!success) throw new Error('No fue posible obtener el enlace del video de TikTok')
         } catch (e) {
             console.error('AutoDL TikTok Error:', e)
             m.react('❌')
-            m.reply(`❎ Erro ao baixar TikTok: ${e.message}`)
+            m.reply(`❎ Error al descargar TikTok: ${e.message}`)
         }
     }
 
@@ -225,7 +225,7 @@ async function autodl(m, { conn, isOwner, policy, tracker }) {
                     }
                 }
                 if (mediaList.length > maxMedia && success) {
-                    await conn.reply(m.chat, `ℹ️ Mostrando 5 de ${mediaList.length} mídias deste álbum para evitar flood.`, m)
+                    await conn.reply(m.chat, `ℹ️ Mostrando 5 de ${mediaList.length} archivos de este álbum para evitar flood.`, m)
                 }
                 if (success) {
                     m.react(done)
@@ -270,7 +270,7 @@ async function autodl(m, { conn, isOwner, policy, tracker }) {
                     try { if (fs.existsSync(finalPath)) fs.unlinkSync(finalPath) } catch(_) {}
                     if (/isn't available to everyone|login required|confirm your age|age-restricted|private account/i.test(e.message)) {
                         m.react('❌')
-                        return m.reply('🔒 Este conteúdo do Instagram possui restrição de privacidade ou idade e não pode ser baixado.')
+                        return m.reply('🔒 Este contenido de Instagram tiene restricción de privacidad o edad y no se puede descargar.')
                     }
                 }
             }
@@ -303,12 +303,12 @@ async function autodl(m, { conn, isOwner, policy, tracker }) {
                 }
             }
 
-            if (!success) throw new Error('Não foi possível obter a URL de download em nenhum motor.')
+            if (!success) throw new Error('No fue posible obtener la URL de descarga en ningún motor.')
             m.react(done)
         } catch (e) {
             console.error('AutoDL Instagram Error:', e)
             m.react('❌')
-            m.reply(`❎ Erro ao baixar Instagram: ${e.message}`)
+            m.reply(`❎ Error al descargar Instagram: ${e.message}`)
         }
     }
 
@@ -323,14 +323,14 @@ async function autodl(m, { conn, isOwner, policy, tracker }) {
         try {
             const { downloadFacebookToFile } = await import('../lib/facebook.js')
             await downloadFacebookToFile(link, rawPath)
-            if (!fs.existsSync(rawPath)) throw new Error('Falha ao baixar vídeo do Facebook.')
+            if (!fs.existsSync(rawPath)) throw new Error('Fallo al descargar el video de Facebook.')
             // h264 até 60 MB vai como vídeo; AV1 pequeno é convertido; o resto vai como documento na qualidade máxima
             await sendVideoSmart(conn, m.chat, rawPath, 'facebook.mp4', `✅ *Auto DL: Facebook*`, m)
             m.react(done)
         } catch (e) {
             console.error('AutoDL Facebook Error:', e)
             m.react('❌')
-            m.reply(`❎ Erro ao baixar Facebook: Verifique se o link é público.`)
+            m.reply(`❎ Error al descargar Facebook: verifica que el enlace sea público.`)
         } finally {
             if (fs.existsSync(rawPath)) try { fs.unlinkSync(rawPath) } catch (_) {}
         }
@@ -344,7 +344,7 @@ async function autodl(m, { conn, isOwner, policy, tracker }) {
         m.react(rwait)
         try {
             let tweetIdMatch = link.match(/\/status\/(\d+)/);
-            if (!tweetIdMatch) throw new Error('Link do Twitter inválido ou sem ID do post.');
+            if (!tweetIdMatch) throw new Error('Enlace de Twitter inválido o sin ID de la publicación.');
 
             let id = tweetIdMatch[1];
             let directUrl = null;
@@ -442,12 +442,12 @@ async function autodl(m, { conn, isOwner, policy, tracker }) {
                 }
             }
 
-            if (!success) throw new Error('Todas as conexões nativas do Twitter falharam.');
+            if (!success) throw new Error('Todas las conexiones nativas de Twitter fallaron.');
             m.react(done)
         } catch (e) {
             console.error('AutoDL Twitter Error:', e)
             m.react('❌')
-            m.reply(`❎ Erro ao processar Twitter via Auto DL.`)
+            m.reply(`❎ Error al procesar Twitter vía Auto DL.`)
         }
     }
 
@@ -464,7 +464,7 @@ async function autodl(m, { conn, isOwner, policy, tracker }) {
             } catch (e) {
                 console.error(`AutoDL ${hit.label} Error:`, e)
                 m.react('❌')
-                m.reply(`❎ Erro ao baixar do ${hit.label}: ${e.message}${/limite/.test(e.message) ? policy.limitHint : ''}`)
+                m.reply(`❎ Error al descargar de ${hit.label}: ${e.message}${/l[ií]mite/i.test(e.message) ? policy.limitHint : ''}`)
             }
         }
     }
@@ -480,7 +480,7 @@ async function autodl(m, { conn, isOwner, policy, tracker }) {
 
                 if (size > 2000 * 1024 * 1024) {
                     fs.unlinkSync(filePath)
-                    return m.reply('✳️ O arquivo superou o limite de 2GB do WhatsApp.')
+                    return m.reply('✳️ El archivo superó el límite de 2GB de WhatsApp.')
                 }
 
                 await sendVideoSmart(conn, m.chat, filePath, `${title || 'video'}.mp4`, `✅ *Auto DL: YouTube*`, m)
@@ -493,9 +493,9 @@ async function autodl(m, { conn, isOwner, policy, tracker }) {
             m.react('❌')
 
             if (e.message.includes('upload')) {
-                m.reply(`❎ Erro de Transmissão: O ficheiro é muito grande ou a conexão com o WhatsApp caiu. Tente novamente.`)
+                m.reply(`❎ Error de transmisión: el archivo es muy grande o se cayó la conexión con WhatsApp. Inténtalo de nuevo.`)
             } else {
-                m.reply(`❎ Erro ao baixar YouTube: ${e.message}`)
+                m.reply(`❎ Error al descargar YouTube: ${e.message}`)
             }
         }
     }
@@ -520,7 +520,7 @@ async function autodl(m, { conn, isOwner, policy, tracker }) {
         } catch (e) {
             console.error('AutoDL Pinterest Error:', e)
             m.react('❌')
-            m.reply(`❎ Erro ao baixar Pinterest: ${e.message}`)
+            m.reply(`❎ Error al descargar Pinterest: ${e.message}`)
         }
     }
 
@@ -554,12 +554,12 @@ async function autodl(m, { conn, isOwner, policy, tracker }) {
                 }
             }
 
-            if (!success) throw new Error('Falha ao baixar mídia da Twitch.')
+            if (!success) throw new Error('Fallo al descargar el contenido de Twitch.')
             m.react(done)
         } catch (e) {
             console.error('AutoDL Twitch Error:', e.message)
             m.react('❌')
-            m.reply(`❎ Erro ao baixar Twitch: ${e.message}`)
+            m.reply(`❎ Error al descargar Twitch: ${e.message}`)
         } finally {
             if (fs.existsSync(rawPath)) try { fs.unlinkSync(rawPath) } catch (_) {}
         }
@@ -604,13 +604,13 @@ async function autodl(m, { conn, isOwner, policy, tracker }) {
                     return true
                 }
             }
-            if (!videoUrl) throw new Error('Falha ao extrair vídeo do Xvideos.')
+            if (!videoUrl) throw new Error('Fallo al extraer el video de Xvideos.')
             await conn.sendFile(m.chat, videoUrl, (title || 'xvideos') + '.mp4', `✅ *Auto DL: Xvideos*\n\n📌 *Título:* ${title}`, m, false, { asDocument: chat?.useDocument })
             m.react(done)
         } catch (e) {
             console.error('AutoDL Xvideos Error:', e.message)
             m.react('❌')
-            m.reply(`❎ Erro ao baixar Xvideos: ${e.message}`)
+            m.reply(`❎ Error al descargar Xvideos: ${e.message}`)
         }
     }
 
@@ -653,13 +653,13 @@ async function autodl(m, { conn, isOwner, policy, tracker }) {
                     return true
                 }
             }
-            if (!videoUrl) throw new Error('Falha ao extrair vídeo do XNXX.')
+            if (!videoUrl) throw new Error('Fallo al extraer el video de XNXX.')
             await conn.sendFile(m.chat, videoUrl, (title || 'xnxx') + '.mp4', `✅ *Auto DL: XNXX*\n\n📌 *Título:* ${title}`, m, false, { asDocument: chat?.useDocument })
             m.react(done)
         } catch (e) {
             console.error('AutoDL XNXX Error:', e.message)
             m.react('❌')
-            m.reply(`❎ Erro ao baixar XNXX: ${e.message}`)
+            m.reply(`❎ Error al descargar XNXX: ${e.message}`)
         }
     }
 

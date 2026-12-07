@@ -9,7 +9,7 @@ async function handler(m, { conn, usedPrefix }) {
     vistos.add(numero)
     lista.push({ numero, nome: c.user.name || c.user.verifiedName || 'Sub-bot' })
   }
-  if (!lista.length) return m.reply('≡ *Sub-bots*\n\n▢ Nenhum sub-bot conectado agora.')
+  if (!lista.length) return m.reply('≡ *Sub-bots*\n\n▢ Ningún sub-bot conectado ahora.')
   const linhas = lista.map((v, i) => `_*${i + 1}.*_ *${v.nome}*\nwa.me/${v.numero}?text=${usedPrefix}help`).join('\n\n')
   m.reply(`≡ *Sub-bots conectados*\n\n▢ *Total:* ${lista.length}\n\n${linhas}`)
 }

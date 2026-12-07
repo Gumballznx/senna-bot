@@ -19,7 +19,7 @@ let handler = async (m, { conn, text, usedPrefix }) => {
 
             if (!buffer) {
                 m.react('❌')
-                return m.reply('❎ Não foi possível baixar a mídia selecionada. Tente novamente.')
+                return m.reply('❎ No fue posible descargar el archivo seleccionado. Inténtalo de nuevo.')
             }
 
             const mediaPayload = isVideo
@@ -29,7 +29,7 @@ let handler = async (m, { conn, text, usedPrefix }) => {
             await conn.sendMessage('status@broadcast', mediaPayload, { statusJidList: jidList, broadcast: true })
             m.react('✅')
             return m.reply(
-                `✅ *Status de ${isVideo ? 'vídeo' : 'imagem'} enviado!*\n` +
+                `✅ *¡Estado de ${isVideo ? 'video' : 'imagen'} enviado!*\n` +
                 `👥 Para: *${jidList.length}* contacto(s)\n\n` +
                 instrucoes(conn)
             )
@@ -40,21 +40,21 @@ let handler = async (m, { conn, text, usedPrefix }) => {
             await conn.sendMessage('status@broadcast', { text: text.trim() }, { statusJidList: jidList, broadcast: true })
             m.react('✅')
             return m.reply(
-                `✅ *Status de texto enviado!*\n📝 *Texto:* ${text.trim()}\n👥 Para: *${jidList.length}* contacto(s)\n\n` +
+                `✅ *¡Estado de texto enviado!*\n📝 *Texto:* ${text.trim()}\n👥 Para: *${jidList.length}* contacto(s)\n\n` +
                 instrucoes(conn)
             )
         }
 
         return m.reply(
-            `✳️ *Como usar o comando:*\n\n` +
-            `1️⃣ *Postar Texto:*\n\`${usedPrefix}postarstatus Seu texto aqui\`\n\n` +
-            `2️⃣ *Postar Imagem ou Vídeo:*\nEnvie ou responda a uma foto/vídeo com:\n\`${usedPrefix}postarstatus [legenda opcional]\``
+            `✳️ *Cómo usar el comando:*\n\n` +
+            `1️⃣ *Publicar texto:*\n\`${usedPrefix}postarstatus Tu texto aquí\`\n\n` +
+            `2️⃣ *Publicar imagen o video:*\nEnvía o responde a una foto/video con:\n\`${usedPrefix}postarstatus [leyenda opcional]\``
         )
 
     } catch (error) {
         console.error('[POSTARSTATUS]', error)
         m.react('❌')
-        m.reply(`❎ *Erro ao postar status:* \`${error.message || error}\``)
+        m.reply(`❎ *Error al publicar el estado:* \`${error.message || error}\``)
     }
 }
 
@@ -66,10 +66,10 @@ function buildJidList(conn, sender) {
 
 function instrucoes(conn) {
     return (
-        `📱 *Onde ver o status:*\n` +
-        `1️⃣ No seu WhatsApp, procure por *Status → Meus status*\n` +
+        `📱 *Dónde ver el estado:*\n` +
+        `1️⃣ En tu WhatsApp, busca *Estados → Mis estados*\n` +
         `───\n` +
-        `*Nota:* Para outros verem, eles devem ter o número do bot salvo.`
+        `*Nota:* Para que otros lo vean, deben tener el número del bot guardado.`
     )
 }
 

@@ -68,9 +68,9 @@ let handler = async (m, { conn, args, usedPrefix, command, isPrems, isOwner }) =
 
       const isViewOnceQuote = !!(m.msg?.contextInfo?.quotedMessage && JSON.stringify(Object.keys(m.msg.contextInfo.quotedMessage)).match(/viewOnce/) || q.msg?.viewOnce || q.viewOnce)
       if ((!img || img.length === 0) && isViewOnceQuote) {
-        throw `⚠️ Essa é uma mídia de *visualização única* e o WhatsApp não entregou o conteúdo dela para o bot.\n\nPeça para reenviar a mídia normalmente (sem visualização única) e use *${usedPrefix + command}*.`
+        throw `⚠️ Ese es un archivo de *visualización única* y WhatsApp no entregó su contenido al bot.\n\nPide que lo reenvíen normalmente (sin visualización única) y usa *${usedPrefix + command}*.`
       }
-      if (!img || img.length === 0) throw `✳️ Responda a uma imagem ou vídeo com *${usedPrefix + command}*`
+      if (!img || img.length === 0) throw `✳️ Responde a una imagen o video con *${usedPrefix + command}*`
 
       let out
       try {
@@ -96,7 +96,7 @@ let handler = async (m, { conn, args, usedPrefix, command, isPrems, isOwner }) =
   } finally {
     if (stiker && Buffer.isBuffer(stiker)) { await conn.sendFile(m.chat, stiker, 'sticker.webp', '', m); diamondCharge(m, { isPrems, isOwner }, 1) }
     else if (typeof stiker === 'string') throw stiker
-    else throw `A conversão falhou, tente responder a uma imagem/vídeo com *${usedPrefix + command}*`
+    else throw `La conversión falló, intenta responder a una imagen/video con *${usedPrefix + command}*`
   }
 }
 handler.help = ['s', 'sticker']

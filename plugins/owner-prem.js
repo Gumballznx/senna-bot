@@ -41,22 +41,22 @@ let handler = async (m, { conn, text, usedPrefix, command }) => {
     }
 
     if (!user) {
-        return m.reply(`✳️ Marque a pessoa, responda a uma mensagem dela ou mande o número.\n\n📌 Exemplos:\n*${usedPrefix}addprem* @pessoa 30d\n*${usedPrefix}addprem* 258879116693 12h\n*${usedPrefix}addprem* @pessoa perm\n*${usedPrefix}delprem* @pessoa\n*${usedPrefix}listprem*\n\n⏱️ Tempo: 30d (dias) · 12h (horas) · 90m (minutos) · perm (vitalício)`)
+        return m.reply(`✳️ Etiqueta a la persona, responde a un mensaje suyo o envía el número.\n\n📌 Ejemplos:\n*${usedPrefix}addprem* @persona 30d\n*${usedPrefix}addprem* 258879116693 12h\n*${usedPrefix}addprem* @persona perm\n*${usedPrefix}delprem* @persona\n*${usedPrefix}listprem*\n\n⏱️ Tiempo: 30d (días) · 12h (horas) · 90m (minutos) · perm (permanente)`)
     }
 
     if (/^(delprem|removeprem|rmprem|tirarprem|delpremium)$/.test(cmd)) {
         const { displayJid, changed } = await removeUserPremium(conn, user, m.isGroup ? m.chat : undefined)
         const n = displayJid.split('@')[0]
-        if (!changed) return conn.reply(m.chat, `⚠️ NÃO ERA PREMIUM\n\n───────────\n@${n} não é premium, nada foi alterado.`, m, { mentions: [displayJid] })
-        return conn.reply(m.chat, `✅ PREMIUM REMOVIDO\n\n───────────\n@${n} não é mais premium.`, m, { mentions: [displayJid] })
+        if (!changed) return conn.reply(m.chat, `⚠️ NO ERA PREMIUM\n\n───────────\n@${n} no es premium, no se cambió nada.`, m, { mentions: [displayJid] })
+        return conn.reply(m.chat, `✅ PREMIUM RETIRADO\n\n───────────\n@${n} ya no es premium.`, m, { mentions: [displayJid] })
     }
 
     // addprem
     const ms = duracao === null ? PADRAO : duracao
     const { displayJid, premiumTime, wasPremium } = await addUserPremium(conn, user, m.isGroup ? m.chat : undefined, ms)
     const n = displayJid.split('@')[0]
-    const avisoPadrao = duracao === null ? '\n_(sem tempo informado: usei 30 dias)_' : ''
-    return conn.reply(m.chat, `✅ ${wasPremium ? 'PREMIUM ESTENDIDO' : 'PREMIUM ATIVADO'}\n\n───────────\n@${n}\n⏳ Validade: ${formatRemaining(premiumTime)}${avisoPadrao}`, m, { mentions: [displayJid] })
+    const avisoPadrao = duracao === null ? '\n_(sin tiempo indicado: usé 30 días)_' : ''
+    return conn.reply(m.chat, `✅ ${wasPremium ? 'PREMIUM EXTENDIDO' : 'PREMIUM ACTIVADO'}\n\n───────────\n@${n}\n⏳ Validez: ${formatRemaining(premiumTime)}${avisoPadrao}`, m, { mentions: [displayJid] })
 }
 
 handler.help = ['addprem @user 30d', 'delprem @user', 'listprem']

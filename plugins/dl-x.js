@@ -15,7 +15,7 @@ let handler = async (m, { conn, args, usedPrefix, command }) => {
         let tweetIdMatch = args[0].match(/\/status\/(\d+)/);
         let directUrl = null;
 
-        if (!tweetIdMatch) throw new Error('Link do Twitter inválido ou sem ID do post.');
+        if (!tweetIdMatch) throw new Error('Enlace de Twitter inválido o sin ID de la publicación.');
 
         const fetch = (await import('node-fetch')).default;
         let id = tweetIdMatch[1];
@@ -100,7 +100,7 @@ let handler = async (m, { conn, args, usedPrefix, command }) => {
     } catch (error) {
         console.error('Twitter DL Error:', error.message)
         m.react('❌')
-        m.reply("❎ Erro ao baixar Twitter.")
+        m.reply("❎ Error al descargar Twitter.")
     }
 }
 handler.help = ['twitter <url>', 'x <url>']

@@ -326,14 +326,14 @@ global.reloadHandler = async function (restatConn) {
     if (conn.messagesUpdateHandler) conn.ev.off('messages.update', conn.messagesUpdateHandler)
   }
 
-  conn.welcome = 'Olá, @user\nBem-vindo(a) ao grupo @group 🎉'
-  conn.bye = 'Adeus @user 👋'
-  conn.spromote = '@user agora é administrador 🛡️'
-  conn.sdemote = '@user já não é administrador'
-  conn.sDesc = '📝 *A descrição do grupo foi atualizada:*\n\n@desc'
-  conn.sSubject = '📢 *O nome do grupo mudou para:*\n\n@group'
-  conn.sIcon = '🖼️ *A foto do grupo foi atualizada.*'
-  conn.sRevoke = '🔗 *O link do grupo foi redefinido:*\n\n@revoke'
+  conn.welcome = 'Hola, @user\nBienvenido(a) al grupo @group 🎉'
+  conn.bye = 'Adiós @user 👋'
+  conn.spromote = '@user ahora es administrador 🛡️'
+  conn.sdemote = '@user ya no es administrador'
+  conn.sDesc = '📝 *La descripción del grupo fue actualizada:*\n\n@desc'
+  conn.sSubject = '📢 *El nombre del grupo cambió a:*\n\n@group'
+  conn.sIcon = '🖼️ *La foto del grupo fue actualizada.*'
+  conn.sRevoke = '🔗 *El enlace del grupo fue restablecido:*\n\n@revoke'
   conn.handler = handler.handler.bind(global.conn)
   conn.participantsUpdate = handler.participantsUpdate.bind(global.conn)
   conn.groupsUpdate = handler.groupsUpdate.bind(global.conn)

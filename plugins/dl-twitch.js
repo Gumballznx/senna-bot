@@ -7,12 +7,12 @@ import { sendVideoSmart } from '../lib/sendVideo.js'
 const execAsync = promisify(exec)
 
 let handler = async (m, { conn, args, usedPrefix, command }) => {
-    if (!args[0]) throw `✳️ Insira um link da Twitch (Clipe ou Vídeo)\n\n📌 Exemplo :\n*${usedPrefix + command}* https://clips.twitch.tv/OutstandingGracefulMomResidentSleeper`
+    if (!args[0]) throw `✳️ Ingresa un enlace de Twitch (Clip o Video)\n\n📌 Ejemplo :\n*${usedPrefix + command}* https://clips.twitch.tv/OutstandingGracefulMomResidentSleeper`
     m.react('⏳')
 
     const url = args[0].trim()
     const twitchRegex = /https?:\/\/(www\.|clips\.|m\.)?twitch\.tv\/[^\s]+/i
-    if (!twitchRegex.test(url)) throw '❌ Link da Twitch inválido. Envie um link de clipe ou vídeo da Twitch.'
+    if (!twitchRegex.test(url)) throw '❌ Enlace de Twitch inválido. Envía un enlace de clip o video de Twitch.'
 
     const TEMP_DIR = path.join(process.cwd(), 'tmp')
     if (!fs.existsSync(TEMP_DIR)) fs.mkdirSync(TEMP_DIR, { recursive: true })
@@ -43,12 +43,12 @@ let handler = async (m, { conn, args, usedPrefix, command }) => {
             }
         }
 
-        if (!success) throw new Error('Não foi possível obter o vídeo da Twitch.')
+        if (!success) throw new Error('No fue posible obtener el video de Twitch.')
         m.react('✅')
     } catch (error) {
         console.error('Twitch DL Error:', error.message)
         m.react('❌')
-        m.reply(`❎ Erro ao baixar da Twitch: ${error.message || 'Falha no download'}`)
+        m.reply(`❎ Error al descargar de Twitch: ${error.message || 'Fallo en la descarga'}`)
     } finally {
         if (fs.existsSync(rawPath)) try { fs.unlinkSync(rawPath) } catch (_) {}
     }

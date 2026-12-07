@@ -3,8 +3,8 @@ import { senaIO } from '../lib/cloudio.js'
 import { policyFor } from '../lib/downloadPolicy.js'
 
 let handler = async (m, { conn, args, isOwner, isPrems }) => {
-  if (!args[0]) throw '✳️ Insira link do Mediafire (arquivo ou pasta)'
-  if (!args[0].match(/mediafire/gi)) throw '❎ Insira link do Mediafire'
+  if (!args[0]) throw '✳️ Ingresa un enlace de Mediafire (archivo o carpeta)'
+  if (!args[0].match(/mediafire/gi)) throw '❎ Ingresa un enlace de Mediafire'
   m.react(rwait)
   try {
     const io = senaIO(conn, m, policyFor({ isOwner, isPrems }))
@@ -14,7 +14,7 @@ let handler = async (m, { conn, args, isOwner, isPrems }) => {
   } catch (e) {
     console.error('[mediafire] erro:', e)
     m.react('❌')
-    m.reply(`❎ Erro ao baixar do Mediafire: ${e.message}${/limite/.test(e.message) ? policyFor({ isOwner, isPrems }).limitHint : ''}`)
+    m.reply(`❎ Error al descargar de Mediafire: ${e.message}${/l[ií]mite/i.test(e.message) ? policyFor({ isOwner, isPrems }).limitHint : ''}`)
   }
 }
 handler.help = ['mediafire <url>']

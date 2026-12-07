@@ -1,9 +1,9 @@
 import { searchYouTube } from '../lib/ytHelper.js'
 let handler = async (m, {conn, text }) => {
-  if (!text) throw `✳️ Insira lo que desea buscar en YT`
+  if (!text) throw `✳️ Ingresa lo que desea buscar en YT`
   let results = await searchYouTube(text)
   let tes = results.videos || []
-  if (!tes.length) throw `❎ Nenhum vídeo encontrado`
+  if (!tes.length) throw `❎ Ningún video encontrado`
 let teks = tes.map(v => `
 📌 ${v.title}
 *⌚Duracion:* ${v.timestamp}

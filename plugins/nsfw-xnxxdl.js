@@ -20,7 +20,7 @@ async function getXnxxDirect(url) {
 
 let handler = async (m, { conn, args, text, usedPrefix, command }) => {
     let chat = global.db.data.chats[m.chat]
-    if (!chat.nsfw) throw nsfwBlockedText(usedPrefix, 'O conteúdo +18 deste comando')
+    if (!chat.nsfw) throw nsfwBlockedText(usedPrefix, 'El contenido +18 de este comando')
     let user = global.db.data.users[m.sender].age
     if (user < 17) throw `❎ Eres menor de edad! vuelve cuando tengas mas de 18`
     if (!text) throw `✳️ Ingresa lo que desea buscar`
@@ -50,7 +50,7 @@ let handler = async (m, { conn, args, text, usedPrefix, command }) => {
             m.react(done)
         } catch (e) {
             m.react('❌')
-            m.reply('🔴 Não foi possível obter o vídeo.')
+            m.reply('🔴 No fue posible obtener el video.')
         }
     } else {
         try {

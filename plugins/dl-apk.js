@@ -9,14 +9,14 @@ let handler = async (m, { conn, text, usedPrefix, command }) => {
 
     let searchRes = await fg.apks(text)
     if (!searchRes || searchRes.length === 0) {
-      throw 'App não encontrado. Tente um nome mais específico.'
+      throw 'App no encontrada. Prueba con un nombre más específico.'
     }
 
     let firstApp = searchRes[0]
 
     let appInfo = await fg.apkdl(firstApp.pkg)
     if (!appInfo || (!appInfo.download && !firstApp.dl_apk)) {
-       throw 'Não foi possível extrair o link do ficheiro APK.'
+       throw 'No fue posible extraer el enlace del archivo APK.'
     }
 
     let name = appInfo.name || firstApp.name
@@ -54,7 +54,7 @@ let handler = async (m, { conn, text, usedPrefix, command }) => {
   } catch (e) {
     console.error('APK DL Error:', e)
     m.react('❌')
-    m.reply(`❎ Erro: ${e}`)
+    m.reply(`❎ Error: ${e}`)
   }
 }
 

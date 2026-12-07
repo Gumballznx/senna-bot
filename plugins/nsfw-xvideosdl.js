@@ -4,7 +4,7 @@ let handler = async (m, {conn, text, usedPrefix, command }) => {
 
     let user = global.db.data.users[m.sender].age
 
-    if (!text) throw `✳️ Insira lo que desea buscar`
+    if (!text) throw `✳️ Ingresa lo que desea buscar`
    m.react(rwait)
 
    if (text.includes('http://') || text.includes('https://')) {
@@ -22,7 +22,7 @@ let handler = async (m, {conn, text, usedPrefix, command }) => {
             m.react(done)
         } catch (e) {
             m.react('❌')
-            m.reply('🔴 Não foi possível obter o vídeo.')
+            m.reply('🔴 No fue posible obtener el video.')
         }
     } else {
 

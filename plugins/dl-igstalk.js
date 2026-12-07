@@ -18,7 +18,7 @@ let handler= async (m, { conn, args, text, usedPrefix, command }) => {
 
      await conn.sendFile(m.chat, res.result.profile, 'igstalk.png', te, m, null, fwc)
     } catch {
-        m.reply(`✳️ Erro`)
+        m.reply(`✳️ Error`)
       }
 
 }

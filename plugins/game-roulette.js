@@ -16,7 +16,7 @@ let handler = async (m, { usedPrefix, command, args }) => {
 
   if (betData[id]) {
     const remaining = getRemainingTime(betData[id])
-    return m.reply(`⏳ Ya apostaste. Aguarde *${remaining}s*`)
+    return m.reply(`⏳ Ya apostaste. Espera *${remaining}s*`)
   }
 
   if (args.length < 2)
@@ -32,7 +32,7 @@ let handler = async (m, { usedPrefix, command, args }) => {
     throw `🚫 Máximo permitido *10000 coins*`
 
   if (user.coin < amount)
-    throw `❌ Você não tem suficientes coins`
+    throw `❌ No tienes suficientes coins`
 
   const number = /^\d+$/.test(space) ? Number(space) : null
   if (number && (number < 1 || number > 36))

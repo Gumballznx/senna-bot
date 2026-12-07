@@ -3,8 +3,8 @@ import fs from 'fs'
 import { diamondCheck, diamondCharge } from '../lib/diamondCharge.js'
 
 let handler = async (m, { conn, args, usedPrefix, command, isPrems, isOwner }) => {
-    if (!args || !args[0]) throw `✳️ Exemplo :\n${usedPrefix + command} https://youtu.be/YzkTFFwxtXI`
-    if (!args[0].match(/youtu/gi)) throw `❎ Insira um link do YouTube válido`
+    if (!args || !args[0]) throw `✳️ Ejemplo :\n${usedPrefix + command} https://youtu.be/YzkTFFwxtXI`
+    if (!args[0].match(/youtu/gi)) throw `❎ Ingresa un enlace de YouTube válido`
 
     diamondCheck(m, { isPrems, isOwner, usedPrefix })
     let chat = global.db.data.chats[m.chat]
@@ -17,7 +17,7 @@ let handler = async (m, { conn, args, usedPrefix, command, isPrems, isOwner }) =
 
         let { filePath } = await downloadYT(args[0], 'audio')
 
-        if (!fs.existsSync(filePath)) throw new Error('Falha ao baixar o arquivo')
+        if (!fs.existsSync(filePath)) throw new Error('Fallo al descargar el archivo')
 
         await conn.sendFile(
             m.chat,
@@ -35,7 +35,7 @@ let handler = async (m, { conn, args, usedPrefix, command, isPrems, isOwner }) =
 
     } catch (e) {
         console.error('[ytmp3] Erro:', e.message || e)
-        await m.reply(`❎ Erro ao baixar: ${e.message || 'Falha no processamento'}`)
+        await m.reply(`❎ Error al descargar: ${e.message || 'Fallo en el procesamiento'}`)
     }
 }
 

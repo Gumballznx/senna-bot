@@ -3,7 +3,7 @@ import { senaIO } from '../lib/cloudio.js'
 import { policyFor, diamondGate, noDiamondsText } from '../lib/downloadPolicy.js'
 
 let handler = async (m, { conn, args, isOwner, isPrems, usedPrefix }) => {
-	if (!args[0]) throw `✳️ Insira um link do Google Drive (arquivo ou pasta)`
+	if (!args[0]) throw `✳️ Ingresa un enlace de Google Drive (archivo o carpeta)`
 	const policy = policyFor({ isOwner, isPrems })
 	const isFolder = /\/folders\/|folderview/i.test(args[0]) && driveFolderId(args[0])
 	const gate = diamondGate(isFolder ? 'gdrive-pasta' : 'gdrive', global.db.data.users[m.sender], policy)
@@ -19,7 +19,7 @@ let handler = async (m, { conn, args, isOwner, isPrems, usedPrefix }) => {
 	} catch (e) {
 		console.error('[gdrive] erro:', e)
 		m.react('❌')
-		m.reply(`❎ Erro ao baixar do Google Drive: ${e.message}${/limite/.test(e.message) ? policyFor({ isOwner, isPrems }).limitHint : ''}`)
+		m.reply(`❎ Error al descargar de Google Drive: ${e.message}${/l[ií]mite/i.test(e.message) ? policyFor({ isOwner, isPrems }).limitHint : ''}`)
 	}
 }
 handler.help = ['gdrive']

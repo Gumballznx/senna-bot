@@ -58,7 +58,7 @@ async function downloadVideoBuffer(url, headerTimeoutMs = 4500, bodyTimeoutMs = 
         if (!res.ok) throw new Error(`HTTP ${res.status}`)
 
         const contentLength = Number(res.headers.get('content-length') || 0)
-        if (contentLength > MAX_VIDEO_BYTES) throw new Error(`Vídeo muito grande (${contentLength} bytes)`)
+        if (contentLength > MAX_VIDEO_BYTES) throw new Error(`Video demasiado grande (${contentLength} bytes)`)
 
         clearTimeout(timer)
         timer = setTimeout(() => controller.abort(), bodyTimeoutMs)
@@ -222,7 +222,7 @@ async function fetchRandomVideo() {
         const buffer = await getVideo()
         if (buffer) return buffer
     }
-    throw new Error('Nenhuma fonte de vídeo respondeu a tempo')
+    throw new Error('Ninguna fuente de video respondió a tiempo')
 }
 
 let handler = async (m, { conn }) => {
@@ -235,7 +235,7 @@ let handler = async (m, { conn }) => {
         m.error = err
         console.error('[img-asupan] erro:', err?.message || err)
         m.react('❌')
-        await m.reply('❌ Não foi possível obter um vídeo no momento. Tente novamente em instantes.')
+        await m.reply('❌ No fue posible obtener un video en este momento. Inténtalo de nuevo en unos instantes.')
     }
 }
 

@@ -51,7 +51,7 @@ let handler = async (m, { conn }) => {
       await conn.sendFile(m.chat, buffer, 'database.json', '⚠️ No se pudo comprimir, enviando database directa.', m, null, { mimetype: 'application/json', asDocument: true })
 
     } catch (e) {
-      await conn.reply(m.chat, '❌ Erro al obtener la database.', m)
+      await conn.reply(m.chat, '❌ Error al obtener la database.', m)
     }
 
   }

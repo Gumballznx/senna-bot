@@ -46,7 +46,7 @@ let handler = async (m, { conn }) => {
 
     } catch (e) {
         console.error('[SPEEDTEST] Erro:', e)
-        m.reply(`❎ *Erro ao realizar teste de velocidade:* \`${e.message || e}\`\n\nTente novamente ou verifique a conexão do servidor.`)
+        m.reply(`❎ *Error al realizar la prueba de velocidad:* \`${e.message || e}\`\n\nInténtalo de nuevo o verifica la conexión del servidor.`)
         m.react('❌')
     }
 }

@@ -19,17 +19,17 @@ let handler = async (m, { conn, usedPrefix, command }) => {
     }
 
     let text = `
-👑 *STATUS PREMIUM / VIP*
+👑 *ESTADO PREMIUM / VIP*
 
-📌 *Usuário:* @${m.sender.split`@`[0]}
-💠 *Status:* ${isPrem ? '🟢 *ATIVO*' : '🔴 *INATIVO*'}
-${isPrem ? `⏳ *Validade:* ${remainingTime}` : `
-💎 *Vantagens Premium:*
-• Comandos exclusivos sem restrição
-• Diamantes infinitos para recursos especiais
-• Prioridade no uso do bot
+📌 *Usuario:* @${m.sender.split`@`[0]}
+💠 *Estado:* ${isPrem ? '🟢 *ACTIVO*' : '🔴 *INACTIVO*'}
+${isPrem ? `⏳ *Validez:* ${remainingTime}` : `
+💎 *Ventajas Premium:*
+• Comandos exclusivos sin restricción
+• Diamantes infinitos para funciones especiales
+• Prioridad en el uso del bot
 
-Para adquirir o Premium, entre em contato com o proprietário:
+Para adquirir Premium, contacta al propietario:
 📞 *wa.me/${ownerNumber}*`}
 `.trim()
 

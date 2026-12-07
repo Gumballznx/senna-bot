@@ -16,7 +16,7 @@ let handler = async (m, { args, usedPrefix, command }) => {
 
   if (new Date - user.lastppt < cooldown) {
     let tiempo = msToTime((user.lastppt + cooldown) - new Date())
-    throw `⏳ Aguarde ${tiempo} para volver a jugar`
+    throw `⏳ Espera ${tiempo} para volver a jugar`
   }
 
   if (user.coin < poin) {

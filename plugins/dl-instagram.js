@@ -7,7 +7,7 @@ import { promisify } from 'util'
 const execAsync = promisify(exec)
 
 let handler = async (m, { conn, text, args, usedPrefix, command }) => {
-  if (!args[0]) throw `✳️ Insira un Link de Instagram`
+  if (!args[0]) throw `✳️ Ingresa un enlace de Instagram`
   m.react(rwait)
 
   let success = false
@@ -109,7 +109,7 @@ let handler = async (m, { conn, text, args, usedPrefix, command }) => {
     try { if (fs.existsSync(finalPath)) fs.unlinkSync(finalPath) } catch(e) {}
     if (/isn't available to everyone|login required|confirm your age|age-restricted|private account/i.test(ee.message)) {
       m.react('❌')
-      return m.reply('🔒 Este conteúdo do Instagram possui restrição de privacidade ou idade e não pode ser baixado.')
+      return m.reply('🔒 Este contenido de Instagram tiene restricción de privacidad o edad y no se puede descargar.')
     }
   }
 
@@ -138,7 +138,7 @@ let handler = async (m, { conn, text, args, usedPrefix, command }) => {
 
   if (!success) {
     m.react('❌')
-    m.reply(`❎ Nenhum motor conseguiu baixar este link do Instagram.\n\n💡 *Possíveis causas:*\n▢ O post é privado\n▢ O link está quebrado\n▢ Instagram bloqueou o download\n\nTente novamente mais tarde.`)
+    m.reply(`❎ Ningún motor pudo descargar este enlace de Instagram.\n\n💡 *Posibles causas:*\n▢ La publicación es privada\n▢ El enlace está roto\n▢ Instagram bloqueó la descarga\n\nInténtalo de nuevo más tarde.`)
   } else {
     m.react(done)
   }

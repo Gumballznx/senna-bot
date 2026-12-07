@@ -1,7 +1,7 @@
 import fg from 'fg-senna'
 
 let handler = async (m, { text }) => {
-  if (!text) return m.reply('⚠️ Escreva algo para buscar en TikTok')
+  if (!text) return m.reply('⚠️ Escribe algo para buscar en TikTok')
 
   try {
     const res = await fg.ttsearch(text)
@@ -17,7 +17,7 @@ let handler = async (m, { text }) => {
     m.reply(teks)
 
   } catch (err) {
-    m.reply('❌ Busca falhou de TikTok, tente mais tarde')
+    m.reply('❌ Falló la búsqueda en TikTok, inténtalo más tarde')
   }
 }
 

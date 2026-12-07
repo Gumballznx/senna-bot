@@ -38,7 +38,7 @@ let handler = async function (m, { conn, text, usedPrefix, command }) {
   let edad = parseInt(edadRaw)
 
   if (isNaN(edad)) throw '❌ La edad debe ser un número válido.'
-  if (edad < 10) throw '🚼 Debes tener al menos 10 años Para se registrar.'
+  if (edad < 10) throw '🚼 Debes tener al menos 10 años para registrarte.'
   if (edad > 60) throw '👴 Edad fuera del rango permitido.'
 
   let generoKey = generoRaw.toUpperCase()

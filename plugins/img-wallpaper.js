@@ -40,7 +40,7 @@ async function searchPinterest(query) {
 }
 
 let handler = async (m, { conn, text, usedPrefix, command }) => {
-    if (!text) throw `✳️ Digite o que deseja buscar\n\n📌 Exemplo: *${usedPrefix + command}* Mia Khalifa`
+    if (!text) throw `✳️ Escribe lo que deseas buscar\n\n📌 Ejemplo: *${usedPrefix + command}* Mia Khalifa`
 
     m.react(rwait)
 
@@ -58,7 +58,7 @@ let handler = async (m, { conn, text, usedPrefix, command }) => {
             m.react(done)
         } catch (e) {
             m.react('❌')
-            m.reply(`❌ Erro ao baixar do Pinterest: ${e.message}`)
+            m.reply(`❌ Error al descargar de Pinterest: ${e.message}`)
         }
         return
     }
@@ -67,7 +67,7 @@ let handler = async (m, { conn, text, usedPrefix, command }) => {
         let results = await searchPinterest(text)
         if (!results || !results.length) {
             m.react('❌')
-            return m.reply(`❌ Nenhum wallpaper encontrado no Pinterest para: *${text}*`)
+            return m.reply(`❌ Ningún wallpaper encontrado en Pinterest para: *${text}*`)
         }
 
         let randomImg = results[Math.floor(Math.random() * results.length)]
@@ -78,7 +78,7 @@ let handler = async (m, { conn, text, usedPrefix, command }) => {
         m.react(done)
     } catch (error) {
         m.react('❌')
-        m.reply(`❌ Erro ao buscar wallpaper no Pinterest.`)
+        m.reply(`❌ Error al buscar wallpaper en Pinterest.`)
     }
 }
 

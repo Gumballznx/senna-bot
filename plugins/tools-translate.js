@@ -38,7 +38,7 @@ https://cloud.google.com/translate/docs/languages
         }).catch(() => null)
 
         if (!result || !result.text) {
-            throw '❌ Erro al traducir el texto.'
+            throw '❌ Error al traducir el texto.'
         }
 
         m.reply(result.text, null, fwc)

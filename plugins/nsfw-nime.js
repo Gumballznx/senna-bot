@@ -2,7 +2,7 @@ import { nsfwBlockedText } from '../lib/nsfwNotice.js'
 import fetch from 'node-fetch'
 let handler = async (m, { conn, usedPrefix, command }) => {
 
-	if (!global.db.data.chats[m.chat].nsfw) throw nsfwBlockedText(usedPrefix, 'O conteúdo +18 deste comando')
+	if (!global.db.data.chats[m.chat].nsfw) throw nsfwBlockedText(usedPrefix, 'El contenido +18 de este comando')
    let user = global.db.data.users[m.sender].age
    if (user < 17) throw `❎ Eres menor de edad! vuelve cuando tengas mas de 18`
 
@@ -14,7 +14,7 @@ switch (type) {
         let xwai = await fetch(`https://api.waifu.pics/nsfw/waifu`)
         if (!xwai.ok) throw await xwai.text()
         let xwfu = await xwai.json()
-        if (!xwfu.url) throw '❎ Erro'
+        if (!xwfu.url) throw '❎ Error'
         conn.sendFile(m.chat, xwfu.url, 'img.jpg', `Random *${command}*`, m, null, fwc)
 
        m.react(xmoji)
@@ -25,7 +25,7 @@ case 'trap':
   let res = await fetch(`https://api.waifu.pics/nsfw/${command}`)
     if (!res.ok) throw await res.text()
     let json = await res.json()
-    if (!json.url) throw '❎ Erro'
+    if (!json.url) throw '❎ Error'
     conn.sendFile(m.chat, json.url, 'img.jpg', `✅ Random} *${command}*`, m, null, fwc)
     m.react(xmoji)
 break

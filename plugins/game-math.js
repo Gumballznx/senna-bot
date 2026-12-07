@@ -16,7 +16,7 @@ let txt = `
 💀 extremo
 ☠️ imposible
 
-📌 *Exemplo*
+📌 *Ejemplo*
 ${usedPrefix + command} normal
 `
 

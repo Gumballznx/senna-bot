@@ -13,7 +13,7 @@ let handler = async (m, { text, usedPrefix, command }) => {
         at: + new Date,
         locked: false,
     }
-    m.reply(`✅ Comando salvo`)
+    m.reply(`✅ Comando guardado`)
 }
 
 handler.help = ['setcmd <text>']

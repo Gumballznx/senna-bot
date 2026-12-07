@@ -1,5 +1,5 @@
 let handler = async (m, { conn, text }) => {
-    if (!text) throw `✳️ Por favor, insira el enlace de un canal.`;
+    if (!text) throw `✳️ Por favor, ingresa el enlace de un canal.`;
 
     try {
         let id = text
@@ -14,7 +14,7 @@ let handler = async (m, { conn, text }) => {
         let name = thread?.name?.text || "No disponible";
         let subscribers = thread?.subscribers_count || "0";
 
-        let created = thread?.creation_time? new Date(Number(thread.creation_time) * 1000).toLocaleString("pt-MZ", { timeZone: "Africa/Maputo" }) : "Não disponível";
+        let created = thread?.creation_time? new Date(Number(thread.creation_time) * 1000).toLocaleString("pt-MZ", { timeZone: "Africa/Maputo" }) : "No disponible";
 
         let img = thread?.preview?.direct_path? `https://pps.whatsapp.net${thread.preview.direct_path}` : null;
 
@@ -34,7 +34,7 @@ let handler = async (m, { conn, text }) => {
         }
 
     } catch (e) {
-        throw "❌ Erro al obtener la información del canal.";
+        throw "❌ Error al obtener la información del canal.";
     }
 };
 

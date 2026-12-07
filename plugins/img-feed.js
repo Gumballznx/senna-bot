@@ -24,7 +24,7 @@ let handler = async (m, { conn }) => {
         let urlAtual = null
         try {
             const url = urlAtual = await fg.feed()
-            if (!url || typeof url !== 'string') throw new Error('a fonte não devolveu um link')
+            if (!url || typeof url !== 'string') throw new Error('la fuente no devolvió un enlace')
             if (hostRuim(url)) { console.log(`[feed] pulando ${hostDe(url)} (certificado ruim)`); continue }
             const res = await axios.get(url, {
                 responseType: 'arraybuffer',
@@ -33,7 +33,7 @@ let handler = async (m, { conn }) => {
                 headers: { 'User-Agent': 'Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 Chrome/124 Mobile Safari/537.36', Accept: '*/*' }
             })
             const buf = Buffer.from(res.data)
-            if (buf.length < 1000) throw new Error('arquivo vazio')
+            if (buf.length < 1000) throw new Error('archivo vacío')
             const mime = String(res.headers['content-type'] || '')
             const isVideo = /video/i.test(mime) || /\.(mp4|mov|webm|mkv)(\?|$)/i.test(url)
             file = path.join(dir, `feed_${Date.now()}.${isVideo ? 'mp4' : 'jpg'}`)
@@ -51,7 +51,7 @@ let handler = async (m, { conn }) => {
         }
     }
     m.react('❌')
-    m.reply(`❎ Não consegui enviar o vídeo agora (${erroCert(ultimoErro) ? 'a fonte dos vídeos está com problema de certificado' : (ultimoErro?.message || 'erro desconhecido')}). Tente de novo em instantes.`)
+    m.reply(`❎ No pude enviar el video ahora (${erroCert(ultimoErro) ? 'la fuente de los videos tiene un problema de certificado' : (ultimoErro?.message || 'error desconocido')}). Inténtalo de nuevo en unos instantes.`)
 }
 
 handler.help = ['feed']

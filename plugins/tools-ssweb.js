@@ -2,7 +2,7 @@ import fetch from 'node-fetch'
 
 let handler = async (m, { conn, command, args, text }) => {
 
-    if (!text) return m.reply('✳️ Insira um link válido')
+    if (!text) return m.reply('✳️ Ingresa un enlace válido')
 
     try {
         m.react(rwait)
@@ -24,7 +24,7 @@ let handler = async (m, { conn, command, args, text }) => {
 
     } catch (e) {
 
-        m.reply('❌ Erro al generar la captura')
+        m.reply('❌ Error al generar la captura')
 
     }
 }

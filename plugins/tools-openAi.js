@@ -8,7 +8,7 @@ let handler = async (m, { conn, text, usedPrefix, command }) => {
     return m.reply('🧠 Memoria reiniciada')
   }
 
-  if (!text) return m.reply(`✳️ Uso do comando\n\n*${usedPrefix + command}* texto`)
+  if (!text) return m.reply(`✳️ Uso del comando\n\n*${usedPrefix + command}* texto`)
 
   try {
    m.react("💬")
@@ -17,7 +17,7 @@ let handler = async (m, { conn, text, usedPrefix, command }) => {
     m.reply(res, null, fwc)
 
   } catch (e) {
-    m.reply('❎ Erro: intenta más tarde')
+    m.reply('❎ Error: intenta más tarde')
   }
 
 }

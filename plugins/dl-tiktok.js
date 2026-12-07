@@ -92,12 +92,12 @@ let handler = async (m, { conn, text, args, usedPrefix, command }) => {
             m.react(done)
         } else {
             m.react('❌')
-            m.reply(`❎ Erro ao baixar TikTok`)
+            m.reply(`❎ Error al descargar TikTok`)
         }
 
     } catch (error) {
         m.react('❌')
-        m.reply(`❎ Erro ao processar TikTok`)
+        m.reply(`❎ Error al procesar TikTok`)
     }
 }
 

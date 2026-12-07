@@ -4,12 +4,12 @@ import { policyFor, diamondGate, noDiamondsText } from '../lib/downloadPolicy.js
 
 // Comando manual para qualquer link suportado (arquivo ou pasta), mesmo com o download automático desligado.
 let handler = async (m, { conn, text, usedPrefix, command, isOwner, isPrems }) => {
-    if (!text) throw `✳️ Mande o link.\n\n📌 Funciona com: Google Drive, MEGA, MediaFire, Dropbox, Yandex Disk, pCloud, GitHub e npm (arquivo ou pasta; pastas vão em .zip).\n\nExemplo: *${usedPrefix + command}* https://www.mediafire.com/folder/...`
+    if (!text) throw `✳️ Envía el enlace.\n\n📌 Funciona con: Google Drive, MEGA, MediaFire, Dropbox, Yandex Disk, pCloud, GitHub y npm (archivo o carpeta; las carpetas van en .zip).\n\nEjemplo: *${usedPrefix + command}* https://www.mediafire.com/folder/...`
     const hit = findCloudLink(text)
-    if (!hit) throw `❎ Não reconheci esse link.\n\nSuportados: Google Drive, MEGA, MediaFire, Dropbox, Yandex Disk, pCloud, GitHub e npm.`
+    if (!hit) throw `❎ No reconocí ese enlace.\n\nSoportados: Google Drive, MEGA, MediaFire, Dropbox, Yandex Disk, pCloud, GitHub y npm.`
     const policy = policyFor({ isOwner, isPrems })
     const gate = diamondGate(hit.id, global.db.data.users[m.sender], policy)
-    if (gate.premiumOnly) throw `🔒 ${hit.label} é só para *premium*. Use *${usedPrefix}premium* para ver os planos.`
+    if (gate.premiumOnly) throw `🔒 ${hit.label} es solo para *premium*. Usa *${usedPrefix}premium* para ver los planes.`
     if (!gate.ok) throw noDiamondsText(usedPrefix)
     m.react(rwait)
     try {
@@ -20,7 +20,7 @@ let handler = async (m, { conn, text, usedPrefix, command, isOwner, isPrems }) =
     } catch (e) {
         console.error(`[nuvem] ${hit.label}:`, e)
         m.react('❌')
-        m.reply(`❎ Erro ao baixar do ${hit.label}: ${e.message}${/limite/.test(e.message) ? policy.limitHint : ''}`)
+        m.reply(`❎ Error al descargar de ${hit.label}: ${e.message}${/l[ií]mite/i.test(e.message) ? policy.limitHint : ''}`)
     }
 }
 handler.help = ['nuvem <enlace>', 'pasta <enlace>']

@@ -3,7 +3,7 @@ import { senaIO } from '../lib/cloudio.js'
 import { policyFor, diamondGate, noDiamondsText } from '../lib/downloadPolicy.js'
 
 let handler = async (m, { conn, args, isOwner, isPrems, usedPrefix }) => {
-    if (!args[0]) throw `✳️ Insira um link do MEGA (arquivo ou pasta)`
+    if (!args[0]) throw `✳️ Ingresa un enlace de MEGA (archivo o carpeta)`
     const policy = policyFor({ isOwner, isPrems })
     const gate = diamondGate(isMegaFolder(args[0]) ? 'mega-pasta' : 'mega', global.db.data.users[m.sender], policy)
     if (!gate.ok) throw noDiamondsText(usedPrefix)
@@ -18,7 +18,7 @@ let handler = async (m, { conn, args, isOwner, isPrems, usedPrefix }) => {
     } catch (e) {
         console.error('[mega] erro:', e)
         m.react('❌')
-        m.reply(`❎ Erro ao baixar MEGA: ${e.message}${/limite/.test(e.message) ? policyFor({ isOwner, isPrems }).limitHint : ''}`)
+        m.reply(`❎ Error al descargar MEGA: ${e.message}${/l[ií]mite/i.test(e.message) ? policyFor({ isOwner, isPrems }).limitHint : ''}`)
     }
 }
 handler.help = ['mega']

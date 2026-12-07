@@ -14,7 +14,7 @@ let handler = async (m, { conn, usedPrefix, command }) => {
 
     if (/mp3|audio$/i.test(command)) {
       const audio = await toAudio(media, 'mp4')
-      if (!audio?.data) throw '❌ Erro al convertir a MP3'
+      if (!audio?.data) throw '❌ Error al convertir a MP3'
 
       conn.sendFile(m.chat, audio.data, 'audio.ogg', '', m, false)
 
@@ -22,7 +22,7 @@ let handler = async (m, { conn, usedPrefix, command }) => {
 
     if (/vn|av$/i.test(command)) {
       const audio = await toPTT(media, 'mp4')
-      if (!audio?.data) throw '❌ Erro al convertir a nota de voz'
+      if (!audio?.data) throw '❌ Error al convertir a nota de voz'
 
     conn.sendMessage(m.chat,{audio: audio.data, mimetype: 'audio/mp4', ptt: true },{ quoted: m })
 
@@ -30,7 +30,7 @@ let handler = async (m, { conn, usedPrefix, command }) => {
 
   } catch (err) {
     console.error('Error converter:', err)
-    m.reply(typeof err === 'string' ? err : '❌ Ocorreu um erro inaguardedo')
+    m.reply(typeof err === 'string' ? err : '❌ Ocurrió un error inesperado')
   }
 }
 

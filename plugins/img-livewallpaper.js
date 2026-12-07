@@ -18,14 +18,14 @@ async function searchPinterestLive(query) {
 }
 
 let handler = async (m, { conn, text, usedPrefix, command }) => {
-    if (!text) throw `✳️ Digite o tema do wallpaper animado\n\n📌 Exemplo: *${usedPrefix + command}* Cyberpunk`
+    if (!text) throw `✳️ Escribe el tema del wallpaper animado\n\n📌 Ejemplo: *${usedPrefix + command}* Cyberpunk`
 
     m.react(rwait)
     try {
         let results = await searchPinterestLive(text)
         if (!results || !results.length) {
             m.react('❌')
-            return m.reply(`❌ Nenhum wallpaper animado encontrado para: *${text}*`)
+            return m.reply(`❌ Ningún wallpaper animado encontrado para: *${text}*`)
         }
 
         let randomVideo = results[Math.floor(Math.random() * results.length)]
@@ -37,7 +37,7 @@ let handler = async (m, { conn, text, usedPrefix, command }) => {
         m.react(done)
     } catch (error) {
         m.react('❌')
-        m.reply(`❌ Erro ao buscar wallpaper animado no Pinterest.`)
+        m.reply(`❌ Error al buscar wallpaper animado en Pinterest.`)
     }
 }
 

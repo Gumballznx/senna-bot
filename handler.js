@@ -234,7 +234,7 @@ const isPrems = isROwner || global.prems.map(v => normalize(v)).includes(sender)
 
                 if (Date.now() - created > 24 * 60 * 60 * 1000) {
                     delete global.db.data.licenses[code]
-                    await this.reply(m.chat, `🔴 *Licença expirada!* Esta licença foi gerada há mais de 24 horas e não foi utilizada a tempo.`, m)
+                    await this.reply(m.chat, `🔴 *¡Licencia expirada!* Esta licencia fue generada hace más de 24 horas y no se usó a tiempo.`, m)
                     return
                 }
 
@@ -273,10 +273,10 @@ const isPrems = isROwner || global.prems.map(v => normalize(v)).includes(sender)
                 let dateStr = chat.expired === -1 ? 'Nunca expira (Permanente)' : new Date(chat.expired).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' })
                 let durationStr = duration === -1 ? 'Permanente' : formatDuration(duration)
 
-                await this.reply(m.chat, `✅ *LICENÇA RESGATADA COM SUCESSO!*\n\n🔑 *Código:* ${code}\n⏳ *Duração adicionada:* ${durationStr}\n📅 *Novo vencimento:* ${dateStr} (Brasília)\n\nObrigado por apoiar! O bot agora está ativado neste grupo.`, m)
+                await this.reply(m.chat, `✅ *¡LICENCIA CANJEADA CON ÉXITO!*\n\n🔑 *Código:* ${code}\n⏳ *Duración añadida:* ${durationStr}\n📅 *Nuevo vencimiento:* ${dateStr} (Brasilia)\n\n¡Gracias por apoyar! El bot ahora está activado en este grupo.`, m)
                 return
             } else {
-                await this.reply(m.chat, `❌ *Licença inválida ou já utilizada!* Verifique se digitou corretamente.`, m)
+                await this.reply(m.chat, `❌ *¡Licencia inválida o ya utilizada!* Verifica que la escribiste correctamente.`, m)
                 return
             }
         }
@@ -428,7 +428,7 @@ const isBotAdmin = !!bot?.admin
                             if (Date.now() - (chat.lastAluguelWarn || 0) > 15000) {
                                 chat.lastAluguelWarn = Date.now()
                                 let ownerNumber = Array.isArray(global.owner[0]) ? global.owner[0][0] : global.owner[0]
-                                await this.reply(m.chat, `⚠️ *MODO ALUGUEL ATIVO*\n\nEste grupo não está autorizado a utilizar os comandos do bot ou o período de aluguel expirou.\n\nPara alugar o bot para o seu grupo ou ativar uma licença, entre em contato com o proprietário: *wa.me/${ownerNumber}*`, m)
+                                await this.reply(m.chat, `⚠️ *MODO ALQUILER ACTIVO*\n\nEste grupo no está autorizado a usar los comandos del bot o el período de alquiler expiró.\n\nPara alquilar el bot para tu grupo o activar una licencia, contacta al propietario: *wa.me/${ownerNumber}*`, m)
                             }
                             return
                         }
@@ -480,15 +480,15 @@ const isBotAdmin = !!bot?.admin
                 let isNsfw = plugin.nsfw || (Array.isArray(plugin.tags) && plugin.tags.some(t => ['nsfw', 'ansfw'].includes(t)))
                 if (isNsfw) {
                     if (m.isGroup && !chat?.nsfw) {
-                        this.reply(m.chat, nsfwBlockedText(usedPrefix, 'Este comando é classificado como +18 e'), m)
+                        this.reply(m.chat, nsfwBlockedText(usedPrefix, 'Este comando está clasificado como +18 y'), m)
                         continue
                     }
                     if (!_user.registered) {
-                        this.reply(m.chat, `🔞 Comandos +18 requerem registro de maioridade!\n\nRegistre-se usando:\n*${usedPrefix}reg Nome+Idade+Gênero*\n(Exemplo: *${usedPrefix}reg Carlos+20+M*)`, m)
+                        this.reply(m.chat, `🔞 ¡Los comandos +18 requieren registro de mayoría de edad!\n\nRegístrate usando:\n*${usedPrefix}reg Nombre+Edad+Género*\n(Ejemplo: *${usedPrefix}reg Carlos+20+M*)`, m)
                         continue
                     }
                     if ((_user.age || 0) < 18) {
-                        this.reply(m.chat, `🔞 Acesso negado: Você é menor de 18 anos!`, m)
+                        this.reply(m.chat, `🔞 Acceso denegado: ¡Eres menor de 18 años!`, m)
                         continue
                     }
                 }
@@ -576,7 +576,7 @@ const isBotAdmin = !!bot?.admin
                 let chat = global.db.data.chats[m.chat]
                 if (!chat?.isBanned) {
                     m.react('❓')
-                    await this.reply(m.chat, `❎ O comando *${usedP}${candidateCmd}* não existe.\n\n💡 Digite *${usedP}menu* para ver a lista de comandos.`, m)
+                    await this.reply(m.chat, `❎ El comando *${usedP}${candidateCmd}* no existe.\n\n💡 Escribe *${usedP}menu* para ver la lista de comandos.`, m)
                 }
             }
         }
@@ -892,12 +892,12 @@ global.dfail = (type, m, conn, usedPrefix) => {
         rowner: `👑 Este comando solo puede ser utilizado por el *Creador del bot*`,
         owner: `🔱 Este comando solo puede ser utilizado por el *Owner y Sub Bots*`,
         mods: `🔰 Esta función es solo para *Para moderadores del Bot*`,
-        premium: `💠 Este comando é apenas para membros *Premium*\n\nEscreva *${p}premium* para mais informações`,
+        premium: `💠 Este comando es solo para miembros *Premium*\n\nEscribe *${p}premium* para más información`,
         group: `⚙️ Este comando solo se puede usar en grupos`,
         private: `📮 Este comando solo se puede usar en el chat *privado del Bot*`,
-        admin: `🛡️ Este comando é apenas para *Admins* do grupo`,
+        admin: `🛡️ Este comando es solo para *Admins* del grupo`,
         botAdmin: `💥 ¡Para usar este comando debo ser *Administrador!*`,
-        unreg: `📇 Registre-se para usar esta função escrevendo:\n\n*${p}reg*`,
+        unreg: `📇 Regístrate para usar esta función escribiendo:\n\n*${p}reg*`,
         restrict: '🔐 Esta característica está *deshabilitada*'
     }[type]
 

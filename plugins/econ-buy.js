@@ -2,7 +2,7 @@ let precioDiamante = 200;
 let precioPremiumHora = 50;
 let precioPremiumDia = 800;
 let handler = async (m, { conn, text, usedPrefix, command, args }) => {
-  if (!args[1]) throw `📌 Exemplo: *${usedPrefix + command}* <ID> <cantidad>\nExemplo: *${usedPrefix + command}* _01_ 5\n\n*${usedPrefix}shop* Para ver todos los *Items*`;
+  if (!args[1]) throw `📌 Ejemplo: *${usedPrefix + command}* <ID> <cantidad>\nEjemplo: *${usedPrefix + command}* _01_ 5\n\n*${usedPrefix}shop* Para ver todos los *Items*`;
 
   let option = args[0];
   let input = args[1];
@@ -29,7 +29,7 @@ let handler = async (m, { conn, text, usedPrefix, command, args }) => {
 ‣ *Gastado:* -${totalCost.toLocaleString()} 🪙
 └──────────────`, null, fwc);
     } else {
-      m.reply(`❎ Você não tem suficientes Coins para comprar *${count}* 💎`, null, fwc);
+      m.reply(`❎ No tienes suficientes Coins para comprar *${count}* 💎`, null, fwc);
     }
   } else if (option === '02') {
     let count = 0;
@@ -44,7 +44,7 @@ let handler = async (m, { conn, text, usedPrefix, command, args }) => {
     } else {
       throw `✳️ ${mssg.noTime}
 
-*Exemplo:*
+*Ejemplo:*
 ${usedPrefix + command} <ID> <cantidad>
 ${usedPrefix + command} 02 4d
 

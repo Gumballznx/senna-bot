@@ -1,7 +1,7 @@
 import fg from 'fg-senna'
 let handler = async (m, {conn, text }) => {
   let teks = text ? text : m.quoted && m.quoted.text ? m.quoted.text : ''
-   if (!teks) throw `✳️ Insira el texto`
+   if (!teks) throw `✳️ Ingresa el texto`
    try {
  let res = await fg.lyrics(text);
  let mes = `▢ *${res.title}*

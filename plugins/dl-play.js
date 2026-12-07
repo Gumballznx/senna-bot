@@ -13,7 +13,7 @@ const execAsync = promisify(exec)
 let confirmation = {}
 
 let handler = async (m, { conn, args, text, usedPrefix, command, isOwner, isPrems }) => {
-    if (!text) throw `✳️ Exemplo\n${usedPrefix + command} Lil Peep`
+    if (!text) throw `✳️ Ejemplo\n${usedPrefix + command} Lil Peep`
     diamondCheck(m, { isPrems, isOwner, usedPrefix })
 
     let who = m.quoted ? m.quoted.sender : m.mentionedJid && m.mentionedJid[0] ? m.mentionedJid[0] : m.fromMe ? conn.user.jid : m.sender;
@@ -25,7 +25,7 @@ let handler = async (m, { conn, args, text, usedPrefix, command, isOwner, isPrem
 
     if (!vid) {
         m.react('❌')
-        throw `❎ Video não encontrado`
+        throw `❎ Video no encontrado`
     }
 
     let { title, thumbnail, url, timestamp, views, ago, seconds, videoId } = vid
@@ -143,7 +143,7 @@ handler.before = async (m, { conn, isOwner, isPrems, usedPrefix }) => {
         } catch (e) {
             console.error('[play-audio] Erro:', e)
             m.react('❌')
-            m.reply(`❎ Erro ao baixar áudio: ${e.message}`)
+            m.reply(`❎ Error al descargar el audio: ${e.message}`)
         }
 
     } else if (/^(2|mp4|video|vídeo)$/i.test(answer)) {
@@ -161,7 +161,7 @@ handler.before = async (m, { conn, isOwner, isPrems, usedPrefix }) => {
                 let isLimit = pol.limitBytes < resDL.size
                 if (isLimit) {
                     fs.unlinkSync(resDL.filePath)
-                    return m.reply(`❎ Tamanho excedido: ${(resDL.size / (1024 * 1024)).toFixed(2)} MB (seu limite: ${Math.round(pol.limitBytes / 1048576)} MB).${pol.limitHint}`)
+                    return m.reply(`❎ Tamaño excedido: ${(resDL.size / (1024 * 1024)).toFixed(2)} MB (tu límite: ${Math.round(pol.limitBytes / 1048576)} MB).${pol.limitHint}`)
                 }
                 await sendVideoSmart(conn, m.chat, resDL.filePath, fileName + '.mp4', `≡ *FG YTDL*\n\n▢ *📌Titulo* : ${fileName}`, m)
                 try {
@@ -172,7 +172,7 @@ handler.before = async (m, { conn, isOwner, isPrems, usedPrefix }) => {
             }
         } catch (e) {
             console.error('[play-video] Erro:', e)
-            m.reply(`❎ Erro ao baixar vídeo: ${e.message}`)
+            m.reply(`❎ Error al descargar el video: ${e.message}`)
         }
     }
 }

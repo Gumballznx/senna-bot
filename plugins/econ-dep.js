@@ -1,6 +1,6 @@
 let handler = async (m, { conn, text, usedPrefix, command, args }) => {
 
-    if (!text) throw `✳️ Uso do comando\n\n*${usedPrefix + command}* <monto o all>`
+    if (!text) throw `✳️ Uso del comando\n\n*${usedPrefix + command}* <monto o all>`
 
    if (args[0].toLowerCase() !== 'all' && !/^[1-9]\d*$/.test(args[0])) throw `✳️ La cantidad debe ser un número válido`
     let all =  Math.floor(global.db.data.users[m.sender].coin)
@@ -11,8 +11,8 @@ let handler = async (m, { conn, text, usedPrefix, command, args }) => {
       global.db.data.users[m.sender].coin -= count
       global.db.data.users[m.sender].bank += count
 
-      m.reply(`✅ Você depositou *${count}🪙* al Banco`, null, fwc)
-    } else m.reply(`❎ Você não tem dinheiro para depositar`, null, fwc)
+      m.reply(`✅ Depositaste *${count}🪙* en el Banco`, null, fwc)
+    } else m.reply(`❎ No tienes dinero para depositar`, null, fwc)
 
   }
   handler.help = ['dep']

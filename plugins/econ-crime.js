@@ -37,11 +37,11 @@ if (new Date - user.crime < cooldown) throw `⏰ No puedes realizar un *Crimen* 
 └────────────── `, null, { mentions: [userID] });
     } else {
      user.coin -= multa;
-      m.reply(`🚔 ¡Oh no! Seu crime falhou y te han multado con *-${multa}* 🪙`);
+      m.reply(`🚔 ¡Oh no! Tu crimen falló y te han multado con *-${multa}* 🪙`);
     }
     user.crime = new Date * 1
   } else {
-    m.reply('🏦 Os usuários têm suas moedas no banco. tente roubar mais tarde.');
+    m.reply('🏦 Los usuarios tienen sus monedas en el banco. Intenta robar más tarde.');
   }
 
 };
