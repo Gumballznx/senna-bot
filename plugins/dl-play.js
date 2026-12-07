@@ -1,4 +1,5 @@
 import { policyFor } from '../lib/downloadPolicy.js'
+import { diamondCheck, diamondCheckSoft, diamondChargeNotify } from '../lib/diamondCharge.js'
 import { searchYouTube, downloadYT } from '../lib/ytHelper.js'
 import { ytResolveSized, ytResolveBest } from '../lib/savetube.js'
 import { sendVideoSmart, VIDEO_LIMIT } from '../lib/sendVideo.js'
@@ -13,6 +14,7 @@ let confirmation = {}
 
 let handler = async (m, { conn, args, text, usedPrefix, command, isOwner, isPrems }) => {
     if (!text) throw `✳️ Exemplo\n${usedPrefix + command} Lil Peep`
+    diamondCheck(m, { isPrems, isOwner, usedPrefix })
 
     let who = m.quoted ? m.quoted.sender : m.mentionedJid && m.mentionedJid[0] ? m.mentionedJid[0] : m.fromMe ? conn.user.jid : m.sender;
     let chat = global.db.data.chats[m.chat];
@@ -105,7 +107,7 @@ handler.command = ['play','playvid']
 
 export default handler
 
-handler.before = async (m, { conn }) => {
+handler.before = async (m, { conn, isOwner, isPrems, usedPrefix }) => {
     if (m.isBaileys) return;
 
     const senderId = m.sender
@@ -123,6 +125,7 @@ handler.before = async (m, { conn }) => {
         delete confirmation[senderId];
         delete confirmation[cleanSender];
         delete confirmation[chatKey];
+        if (!diamondCheckSoft(m, { isPrems, isOwner, usedPrefix })) return
         m.react(rwait)
         try {
             let resDL = await downloadYT(url, 'audio', preAudio)
@@ -132,6 +135,7 @@ handler.before = async (m, { conn }) => {
                 try {
                     if (fs.existsSync(resDL.filePath)) fs.unlinkSync(resDL.filePath)
                 } catch(e) { console.error('Erro silencioso ao apagar audio:', e) }
+                diamondChargeNotify(m, { isPrems, isOwner, usedPrefix })
                 m.react(done)
             }
         } catch (e) {
@@ -145,6 +149,7 @@ handler.before = async (m, { conn }) => {
         delete confirmation[senderId];
         delete confirmation[cleanSender];
         delete confirmation[chatKey];
+        if (!diamondCheckSoft(m, { isPrems, isOwner, usedPrefix })) return
         m.react(rwait)
         try {
             let resDL = await downloadYT(url, 'video', preVideo)
@@ -160,6 +165,7 @@ handler.before = async (m, { conn }) => {
                 try {
                     if (fs.existsSync(resDL.filePath)) fs.unlinkSync(resDL.filePath)
                 } catch(e) {}
+                diamondChargeNotify(m, { isPrems, isOwner, usedPrefix })
                 m.react(done)
             }
         } catch (e) {

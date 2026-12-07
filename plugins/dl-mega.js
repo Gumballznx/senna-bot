@@ -1,14 +1,19 @@
 import { megaSend, megaFolderSend, isMegaFolder } from '../lib/cloud/mega.js'
 import { senaIO } from '../lib/cloudio.js'
-import { policyFor } from '../lib/downloadPolicy.js'
+import { policyFor, diamondGate, noDiamondsText } from '../lib/downloadPolicy.js'
 
-let handler = async (m, { conn, args, isOwner, isPrems }) => {
+let handler = async (m, { conn, args, isOwner, isPrems, usedPrefix }) => {
     if (!args[0]) throw `✳️ Insira um link do MEGA (arquivo ou pasta)`
+    const policy = policyFor({ isOwner, isPrems })
+    const gate = diamondGate(isMegaFolder(args[0]) ? 'mega-pasta' : 'mega', global.db.data.users[m.sender], policy)
+    if (!gate.ok) throw noDiamondsText(usedPrefix)
     m.react(rwait)
     try {
-        const io = senaIO(conn, m, policyFor({ isOwner, isPrems }))
+        const tracker = { sent: false }
+        const io = senaIO(conn, m, policy, tracker)
         if (isMegaFolder(args[0])) await megaFolderSend(io, args[0])
         else await megaSend(io, args[0])
+        if (tracker.sent && gate.charge()) m.reply(`Usaste *${gate.cost}* 💎`)
         m.react(done)
     } catch (e) {
         console.error('[mega] erro:', e)

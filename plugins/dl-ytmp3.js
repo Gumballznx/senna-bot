@@ -1,10 +1,12 @@
 import { downloadYT, getYTInfo } from '../lib/ytHelper.js'
 import fs from 'fs'
+import { diamondCheck, diamondCharge } from '../lib/diamondCharge.js'
 
-let handler = async (m, { conn, args, usedPrefix, command }) => {
+let handler = async (m, { conn, args, usedPrefix, command, isPrems, isOwner }) => {
     if (!args || !args[0]) throw `✳️ Exemplo :\n${usedPrefix + command} https://youtu.be/YzkTFFwxtXI`
     if (!args[0].match(/youtu/gi)) throw `❎ Insira um link do YouTube válido`
 
+    diamondCheck(m, { isPrems, isOwner, usedPrefix })
     let chat = global.db.data.chats[m.chat]
     m.react(rwait)
 
@@ -28,6 +30,7 @@ let handler = async (m, { conn, args, usedPrefix, command }) => {
         )
 
         fs.unlinkSync(filePath)
+        diamondCharge(m, { isPrems, isOwner }, 1)
         m.react(done)
 
     } catch (e) {
@@ -39,6 +42,5 @@ let handler = async (m, { conn, args, usedPrefix, command }) => {
 handler.help = ['ytmp3 <url>']
 handler.tags = ['dl']
 handler.command = ['ytmp3', 'fgmp3']
-handler.diamond = false
 
 export default handler

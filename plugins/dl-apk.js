@@ -61,6 +61,6 @@ let handler = async (m, { conn, text, usedPrefix, command }) => {
 handler.help = ['apk'].map(v => v + ' <app>')
 handler.tags = ['dl']
 handler.command = ['apk', 'modapk']
-handler.diamond = false
+handler.diamond = true
 
 export default handler

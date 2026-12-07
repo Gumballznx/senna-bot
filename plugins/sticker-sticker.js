@@ -3,8 +3,10 @@ import uploadFile from '../lib/uploadFile.js'
 import uploadImage from '../lib/uploadImage.js'
 import { webp2png } from '../lib/webp2mp4.js'
 import { downloadContentFromMessage } from '@whiskeysockets/baileys'
+import { diamondCheck, diamondCharge } from '../lib/diamondCharge.js'
 
-let handler = async (m, { conn, args, usedPrefix, command }) => {
+let handler = async (m, { conn, args, usedPrefix, command, isPrems, isOwner }) => {
+  diamondCheck(m, { isPrems, isOwner, usedPrefix })
   let stiker = false
   let stick = args.join(" ").split("|");
   let f = stick[0] !== "" ? stick[0] : packname;
@@ -92,7 +94,7 @@ let handler = async (m, { conn, args, usedPrefix, command }) => {
     console.error(e)
     if (!stiker) stiker = e
   } finally {
-    if (stiker && Buffer.isBuffer(stiker)) conn.sendFile(m.chat, stiker, 'sticker.webp', '', m)
+    if (stiker && Buffer.isBuffer(stiker)) { await conn.sendFile(m.chat, stiker, 'sticker.webp', '', m); diamondCharge(m, { isPrems, isOwner }, 1) }
     else if (typeof stiker === 'string') throw stiker
     else throw `A conversão falhou, tente responder a uma imagem/vídeo com *${usedPrefix + command}*`
   }

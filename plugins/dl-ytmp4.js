@@ -2,12 +2,14 @@ import { downloadYT, getYTInfo } from '../lib/ytHelper.js'
 import fs from 'fs'
 import { sendVideoSmart } from '../lib/sendVideo.js'
 import { policyFor } from '../lib/downloadPolicy.js'
+import { diamondCheck, diamondCharge } from '../lib/diamondCharge.js'
 
 
 let handler = async (m, { conn, args, usedPrefix, command, isPrems, isOwner }) => {
     if (!args || !args[0]) throw `✳️ Exemplo :\n${usedPrefix + command} https://youtu.be/YzkTFFwxtXI`
     if (!args[0].match(/youtu/gi)) throw `❎ Insira um link do YouTube válido`
 
+    diamondCheck(m, { isPrems, isOwner, usedPrefix })
     let chat = global.db.data.chats[m.chat]
     m.react(rwait)
 
@@ -34,6 +36,7 @@ let handler = async (m, { conn, args, usedPrefix, command, isPrems, isOwner }) =
 *📌 Titulo:* ${title}`, m)
 
         fs.unlinkSync(filePath)
+        diamondCharge(m, { isPrems, isOwner }, 1)
         m.react(done)
 
     } catch (e) {
@@ -45,6 +48,5 @@ let handler = async (m, { conn, args, usedPrefix, command, isPrems, isOwner }) =
 handler.help = ['ytmp4 <link yt>']
 handler.tags = ['dl']
 handler.command = ['ytmp4', 'fgmp4']
-handler.diamond = false
 
 export default handler

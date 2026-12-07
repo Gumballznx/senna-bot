@@ -1,4 +1,5 @@
 import { downloadContentFromMessage } from '@whiskeysockets/baileys'
+import { diamondCheck, diamondCharge } from '../lib/diamondCharge.js'
 import {
   patchAudioStickerProto,
   buildStickerWebp,
@@ -64,7 +65,7 @@ async function downloadTargetBuffer(conn, m, target) {
   return null
 }
 
-let handler = async (m, { conn, text, usedPrefix, command }) => {
+let handler = async (m, { conn, text, usedPrefix, command, isPrems, isOwner }) => {
   const userId = m.sender
   const chatId = m.chat
   const parsed = parseStickerAudioArgs(text, global.packname, global.author)
@@ -93,6 +94,7 @@ let handler = async (m, { conn, text, usedPrefix, command }) => {
     m.quoted?.viewOnce || m.quoted?.msg?.viewOnce
   )
 
+  diamondCheck(m, { isPrems, isOwner, usedPrefix })
   const buffer = await downloadTargetBuffer(conn, m, target)
   if (!buffer || buffer.length === 0) {
     if (isViewOnce) {
@@ -119,6 +121,7 @@ let handler = async (m, { conn, text, usedPrefix, command }) => {
           quoted: m
         })
         clearPendingAudioSticker(chatId, userId)
+        diamondCharge(m, { isPrems, isOwner }, 1)
         if (typeof m.react === 'function') m.react('✅')
         return
       }
@@ -162,6 +165,7 @@ let handler = async (m, { conn, text, usedPrefix, command }) => {
           quoted: m
         })
         clearPendingAudioSticker(chatId, userId)
+        diamondCharge(m, { isPrems, isOwner }, 1)
         if (typeof m.react === 'function') m.react('✅')
         return
       }
@@ -185,6 +189,7 @@ let handler = async (m, { conn, text, usedPrefix, command }) => {
           quoted: m
         })
         clearPendingAudioSticker(chatId, userId)
+        diamondCharge(m, { isPrems, isOwner }, 1)
         if (typeof m.react === 'function') m.react('✅')
         return
       }

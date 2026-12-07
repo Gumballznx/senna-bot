@@ -1,14 +1,20 @@
 import { driveSend, driveFolderSend, driveFolderId } from '../lib/cloud/gdrive.js'
 import { senaIO } from '../lib/cloudio.js'
-import { policyFor } from '../lib/downloadPolicy.js'
+import { policyFor, diamondGate, noDiamondsText } from '../lib/downloadPolicy.js'
 
-let handler = async (m, { conn, args, isOwner, isPrems }) => {
+let handler = async (m, { conn, args, isOwner, isPrems, usedPrefix }) => {
 	if (!args[0]) throw `✳️ Insira um link do Google Drive (arquivo ou pasta)`
+	const policy = policyFor({ isOwner, isPrems })
+	const isFolder = /\/folders\/|folderview/i.test(args[0]) && driveFolderId(args[0])
+	const gate = diamondGate(isFolder ? 'gdrive-pasta' : 'gdrive', global.db.data.users[m.sender], policy)
+	if (!gate.ok) throw noDiamondsText(usedPrefix)
 	m.react(rwait)
 	try {
-		const io = senaIO(conn, m, policyFor({ isOwner, isPrems }))
-		if (/\/folders\/|folderview/i.test(args[0]) && driveFolderId(args[0])) await driveFolderSend(io, args[0])
+		const tracker = { sent: false }
+		const io = senaIO(conn, m, policy, tracker)
+		if (isFolder) await driveFolderSend(io, args[0])
 		else await driveSend(io, args[0])
+		if (tracker.sent && gate.charge()) m.reply(`Usaste *${gate.cost}* 💎`)
 		m.react(done)
 	} catch (e) {
 		console.error('[gdrive] erro:', e)
