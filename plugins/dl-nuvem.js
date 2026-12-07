@@ -9,6 +9,7 @@ let handler = async (m, { conn, text, usedPrefix, command, isOwner, isPrems }) =
     if (!hit) throw `❎ Não reconheci esse link.\n\nSuportados: Google Drive, MEGA, MediaFire, Dropbox, Yandex Disk, pCloud, GitHub e npm.`
     const policy = policyFor({ isOwner, isPrems })
     const gate = diamondGate(hit.id, global.db.data.users[m.sender], policy)
+    if (gate.premiumOnly) throw `🔒 ${hit.label} é só para *premium*. Use *${usedPrefix}premium* para ver os planos.`
     if (!gate.ok) throw noDiamondsText(usedPrefix)
     m.react(rwait)
     try {

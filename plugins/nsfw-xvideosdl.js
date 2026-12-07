@@ -42,7 +42,7 @@ handler.command = ['xvideossearch', 'xvideo', 'xvideos', 'xvideodl']
 
 handler.group = true
 handler.diamond = 2
-handler.premium = false
+handler.premium = true
 handler.register = true
 
 export default handler

@@ -78,7 +78,7 @@ async function autodl(m, { conn, isOwner, policy, tracker }) {
     // Confere os diamantes do serviço antes de baixar; guarda a cobrança para depois do envio
     const gate = id => {
         const g = diamondGate(id, global.db.data.users[m.sender], policy)
-        if (!g.ok) { m.reply(noDiamondsText()); return false }
+        if (!g.ok) { if (!g.premiumOnly) m.reply(noDiamondsText()); return false }
         tracker.gate = g
         return true
     }

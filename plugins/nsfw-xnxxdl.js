@@ -66,7 +66,7 @@ handler.help = ['xnxx <busca|link>', 'xnxxdl <link>']
 handler.tags = ['nsfw', 'prem']
 handler.command = ['xnxxsearch', 'xnxxdl', 'xnxx']
 handler.diamond = 2
-handler.premium = false
+handler.premium = true
 handler.register = true
 
 export default handler

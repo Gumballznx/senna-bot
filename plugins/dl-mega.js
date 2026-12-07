@@ -24,6 +24,6 @@ let handler = async (m, { conn, args, isOwner, isPrems, usedPrefix }) => {
 handler.help = ['mega']
 handler.tags = ['dl', 'prem']
 handler.command = ['mega', 'megadl']
-handler.premium = false
+handler.premium = true
 
 export default handler

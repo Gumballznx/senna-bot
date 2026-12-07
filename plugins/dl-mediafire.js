@@ -21,6 +21,6 @@ handler.help = ['mediafire <url>']
 handler.tags = ['dl', 'prem']
 handler.command = ['mediafire', 'mfire']
 handler.diamond = true
-handler.premium = false
+handler.premium = true
 
 export default handler

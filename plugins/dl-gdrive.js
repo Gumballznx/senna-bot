@@ -25,5 +25,6 @@ let handler = async (m, { conn, args, isOwner, isPrems, usedPrefix }) => {
 handler.help = ['gdrive']
 handler.tags = ['dl', 'prem']
 handler.command = ['gdrive']
+handler.premium = true
 
 export default handler
