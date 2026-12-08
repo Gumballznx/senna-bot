@@ -9,23 +9,28 @@ let user = global.db.data.users[who]
 let { name, exp, diamond, lastclaim, registered, regTime, age, level, role, warn, genero, prem, coin, bank} = global.db.data.users[who]
 let { min, xp, max } = xpRange(user.level, global.multiplier)
 let username = await conn.getName(who)
-let math = max - xp
-let premG = global.prems.includes(who.split`@`[0]) || prem
+// remaining = XP do fim do nível − XP total (antes usava a largura do nível e mostrava valores absurdos)
+let math = max - exp
+// número real: o WhatsApp novo usa @lid; converte para o número de telefone quando possível
+let realJid = ((await conn.getJid(who, m.chat).catch(() => null)) || who)
+let phone = realJid.endsWith('@s.whatsapp.net') ? realJid.split('@')[0].split(':')[0] : ''
+let botNum = (conn.user?.jid || '').split('@')[0].split(':')[0]
+let isOwnerWho = !!phone && (phone === botNum || global.owner.some(v => String(Array.isArray(v) ? v[0] : v).replace(/\D/g, '') === phone))
+let isFixedPrem = !!phone && global.prems.some(v => String(v).replace(/\D/g, '') === phone)
+let premG = isOwnerWho || isFixedPrem || prem === true
+let displayName = (registered && name) ? name : username
 let sn = createHash('md5').update(who).digest('hex')
 
 let str = `
 ┌───「 *PERFIL* 」
-▢ *🔖Nombre:*
-   • ${username} ${registered ? '\n   • ' + name + ' ': ''}
-   • @${who.replace(/@.+/, '')}
-▢ *🔗Link:* wa.me/${who.split`@`[0]}${registered ? `\n▢ *🎈Edad:* ${age}\n▢ *🧬Genero:* ${genero}` : ''}
+▢ *🔖Nombre:* ${displayName}${phone ? `\n▢ *🔗Link:* wa.me/${phone}` : ''}${registered ? `\n▢ *🎈Edad:* ${age}\n▢ *🧬Genero:* ${genero}` : ''}
 ▢ *🪙Coins:* ${bank.toLocaleString()}
 ▢ *💎Diamantes:* ${diamond.toLocaleString()}
 ▢ *🆙Nivel:* ${level}
-▢ *⬆️XP:* Total ${exp} (${user.exp - min} / ${xp})\n${math <= 0 ? `Listo para *${usedPrefix}levelup*` : `_*${math}xp*_ para subir de Nivel`}
+▢ *⬆️XP:* Total ${exp} (${exp - min} / ${xp})\n${math <= 0 ? `Listo para *${usedPrefix}levelup*` : `_*${math}xp*_ para subir de Nivel`}
 ▢ *🏆Rango:* ${role}
 ▢ *📇Registrado:* ${registered ? '✅': '❎'}
-▢ *🎟️Premium:* ${premG ? '✅' : '❎'}
+▢ *🎟️Premium:* ${premG ? (isOwnerWho ? '✅ (Propietario)' : '✅') : '❎'}
 └──────────────`
     conn.sendFile(m.chat, pp, 'perfil.jpg', str, m, false, { mentions: [who] })
     m.react(done)
