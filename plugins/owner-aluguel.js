@@ -197,33 +197,57 @@ let handler = async (m, { conn, args, text, usedPrefix, command, isOwner }) => {
         m.reply(text.trim())
     }
 
-    if (command === 'listargrupos' || command === 'grupos') {
+    // (o alias ".grupos" é do main-support.js: dois plugins respondiam ao mesmo comando)
+    if (command === 'listargrupos') {
         if (!isOwner) return global.dfail('owner', m, conn)
-        let chats = Object.keys(global.db.data.chats).filter(jid => jid.endsWith('@g.us'))
-        if (chats.length === 0) return m.reply(`ℹ️ No hay registros de grupos en la base de datos.`)
 
-        let text = `👥 *GRUPOS EN LA BASE DE DATOS:* (Total: ${chats.length})\n\n`
-        chats.forEach((jid, index) => {
-            let chat = global.db.data.chats[jid]
-            let exp = chat.expired
-            let status = ''
-            if (exp === -1) {
-                status = 'Permanente'
-            } else if (!exp || exp === 0) {
-                status = 'Sin alquiler'
-            } else if (Date.now() > exp) {
-                status = 'Expirado'
-            } else {
-                status = `Activo (Quedan ${formatDuration(exp - Date.now())})`
-            }
-            text += `${index + 1}. *Nombre:* ${chat.name || 'Desconocido'}\n   *JID:* \`${jid}\`\n   *Estado:* ${status}\n\n`
+        // Antes listava TODOS os registros de grupo do banco (91, acumulados ao longo do tempo, inclusive de grupos onde o bot
+        // já não está) e sem nome. Agora lista só os grupos em que o bot está AGORA, com o nome real. ".listargrupos todos"
+        // mostra também os registros antigos do banco.
+        const verTodos = ['todos', 'todo', 'banco', 'all'].includes(String(args?.[0] || '').toLowerCase())
+        const estadoDe = (chat) => {
+            let exp = chat?.expired
+            if (exp === -1) return 'Permanente'
+            if (!exp || exp === 0) return 'Sin alquiler'
+            if (Date.now() > exp) return 'Expirado'
+            return `Activo (Quedan ${formatDuration(exp - Date.now())})`
+        }
+        let vivos = null
+        try { vivos = await conn.groupFetchAllParticipating() } catch (e) { console.log('[listargrupos] não consegui consultar o WhatsApp:', e?.message) }
+        const noBanco = Object.keys(global.db.data.chats).filter(jid => jid.endsWith('@g.us'))
+
+        if (!vivos) {
+            // sem acesso ao WhatsApp: mostra o banco, avisando que pode estar desatualizado
+            if (noBanco.length === 0) return m.reply(`ℹ️ No hay registros de grupos en la base de datos.`)
+            let t = `⚠️ No pude consultar a WhatsApp; esta lista es de la *base de datos* y puede incluir grupos donde ya no estoy. (Total: ${noBanco.length})\n\n`
+            noBanco.forEach((jid, i) => { t += `${i + 1}. \`${jid}\`\n   *Estado:* ${estadoDe(global.db.data.chats[jid])}\n\n` })
+            return m.reply(t.trim())
+        }
+
+        const jidsVivos = Object.keys(vivos)
+        const antiguos = noBanco.filter(jid => !vivos[jid])
+        if (!verTodos) {
+            if (jidsVivos.length === 0) return m.reply(`ℹ️ No estoy en ningún grupo.`)
+            let t = `👥 *GRUPOS EN LOS QUE ESTOY AHORA:* (Total: ${jidsVivos.length})\n\n`
+            jidsVivos.forEach((jid, i) => {
+                const g = vivos[jid]
+                t += `${i + 1}. *Nombre:* ${g.subject || 'Sin nombre'}\n   *Miembros:* ${g.participants?.length ?? '?'}\n   *JID:* \`${jid}\`\n   *Estado:* ${estadoDe(global.db.data.chats[jid])}\n\n`
+            })
+            if (antiguos.length) t += `_${antiguos.length} registros antiguos en la base de datos (grupos donde ya no estoy). Usa ${usedPrefix}listargrupos todos para verlos._`
+            return m.reply(t.trim())
+        }
+
+        let t = `🗂️ *GRUPOS EN LA BASE DE DATOS:* (Total: ${noBanco.length} | Activos ahora: ${noBanco.length - antiguos.length})\n\n`
+        noBanco.forEach((jid, i) => {
+            const g = vivos[jid]
+            t += `${i + 1}. *Nombre:* ${g ? (g.subject || 'Sin nombre') : 'Ya no estoy'}\n   *JID:* \`${jid}\`\n   *Estado:* ${estadoDe(global.db.data.chats[jid])}\n\n`
         })
-        m.reply(text.trim())
+        m.reply(t.trim())
     }
 }
 
 handler.help = ['aluguel', 'licenca', 'resgatar <código>', 'gerarlicenca <duración>', 'licencas', 'listargrupos']
 handler.tags = ['owner', 'group']
-handler.command = ['aluguel', 'licenca', 'addaluguel', 'delaluguel', 'gerarlicenca', 'genkey', 'licencas', 'listkeys', 'listargrupos', 'grupos', 'resgatar', 'ativarlicenca']
+handler.command = ['aluguel', 'licenca', 'addaluguel', 'delaluguel', 'gerarlicenca', 'genkey', 'licencas', 'listkeys', 'listargrupos', 'resgatar', 'ativarlicenca']
 
 export default handler

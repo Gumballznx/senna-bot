@@ -8,14 +8,14 @@ let p = usedPrefix || '.'
 conn.sendButton(m.chat, `Hola *${name}*\n`, global.fg_ig, null, [
       ['⦙☰ Menu', `${p}help`],
       ['⦙☰ Menu 2', `${p}menu2`],
-      [`⌬ Grupos`, `${p}gpdylux`]
+      [`⌬ Grupos`, `${p}grupos`]
     ], m)
 
     conn.sendFile(m.chat, av, 'audio.ogg', '', m, true, { asAudio: true, ptt: false})
 
 }
 
-handler.customPrefix = /^(seven|dylux)$/i
+handler.customPrefix = /^(seven)$/i
 handler.command = new RegExp
 
 export default handler

@@ -1,4 +1,19 @@
-let handler = async (m, { conn }) => {
+let handler = async (m, { conn, args, isOwner, usedPrefix }) => {
+
+	// ".blocklist zerar": desbloqueia TODOS os contatos da lista (só o dono). Útil quando a lista só tem "ID oculto".
+	const acao = String(args?.[0] || '').toLowerCase()
+	if (['zerar', 'clear', 'limpiar', 'limpar', 'reset', 'unblockall'].includes(acao)) {
+		if (!isOwner) throw '❌ Solo el propietario puede vaciar la lista de bloqueados.'
+		const lista = await conn.fetchBlocklist().catch(() => [])
+		if (!lista.length) return m.reply('✅ La lista de bloqueados ya está vacía.')
+		let ok = 0, fallas = 0
+		for (const j of lista) {
+			try { await conn.updateBlockStatus(j, 'unblock'); ok++ }
+			catch (e) { fallas++; console.log('[blocklist] erro ao desbloquear:', e?.message) }
+			await new Promise(r => setTimeout(r, 700))
+		}
+		return m.reply(`✅ Lista de bloqueados vaciada.\n\n▢ Desbloqueados: *${ok}*${fallas ? `\n▢ Fallaron: *${fallas}*` : ''}`)
+	}
 
 	await conn.fetchBlocklist().then(async data => {
 		// A lista do WhatsApp vem em @lid (um identificador interno, NÃO é telefone). Antes saía "@" + dígitos do LID, que o

@@ -22,13 +22,13 @@ const rl = createInterface(process.stdin, process.stdout)
 const app = express()
 const port = process.env.PORT || 8080
 
-say('DYLUX BOT S2', {
+say('SENNA BOT', {
   font: 'pallet',
   align: 'center',
   gradient: ['red', 'magenta']
 })
 
-say('DYLUX BOT S2 | @Ghostgumball', {
+say('SENNA BOT | @Ghostgumball', {
   font: 'console',
   align: 'center',
   gradient: ['cyan', 'magenta']
