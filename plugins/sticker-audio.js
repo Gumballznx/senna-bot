@@ -112,7 +112,7 @@ let handler = async (m, { conn, text, usedPrefix, command, isPrems, isOwner }) =
           packname: parsed.packname,
           author: parsed.author,
           startSeconds: parsed.startSeconds,
-          maxVideoSeconds: 5,
+          maxVideoSeconds: 10,
           extractAudio: false
         })
         await sendAudioSticker(conn, chatId, {
@@ -131,8 +131,8 @@ let handler = async (m, { conn, text, usedPrefix, command, isPrems, isOwner }) =
         author: parsed.author,
         startSeconds: parsed.startSeconds,
         endSeconds: parsed.endSeconds,
-        maxVideoSeconds: 5,
-        maxAudioSeconds: 5,
+        maxVideoSeconds: 10,
+        maxAudioSeconds: 10,
         extractAudio: true
       })
 
