@@ -16,7 +16,7 @@ let handler = async (m, { conn, text, usedPrefix, command }) => {
         if (!lista.length && !fixos.length) return m.reply('📋 Ninguém é premium no momento.')
         let out = `👑 *PREMIUM (${lista.length + fixos.length})*\n`
         lista.forEach((u, i) => { out += `\n${i + 1}. @${u.id.split('@')[0]} — ${formatRemaining(u.premiumTime)}` })
-        fixos.forEach((n, i) => { out += `\n${lista.length + i + 1}. @${n} — vitalício (lista fixa do senna.config.js)` })
+        fixos.forEach((n, i) => { out += `\n${lista.length + i + 1}. @${n} — permanente (lista fija de senna.config.js)` })
         return conn.reply(m.chat, out, m, { mentions: [...lista.map(u => u.id), ...fixos.map(n => n + '@s.whatsapp.net')] })
     }
 
