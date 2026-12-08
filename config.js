@@ -62,7 +62,7 @@ global.done = '✅'
 global.error = '❌'
 global.xmoji = '🔥'
 
-global.multiplier = userCfg.multiplier || 69
+global.multiplier = userCfg.multiplier || 20
 
 let file = fileURLToPath(import.meta.url)
 watchFile(file, () => {
