@@ -1,6 +1,16 @@
 let precioDiamante = 200;
-let precioPremiumHora = 50;
-let precioPremiumDia = 800;
+// Premium: 10 💎 por hora; os demais planos são calculados a partir da hora (24h/dia, 30 dias/mês, 365 dias/ano).
+const HORA_MS = 3600000
+export const PRECIO_PREMIUM_HORA = 10
+export const PLANES_PREMIUM = [
+  { id: 'h', nombre: 'hora(s)', horas: 1, alias: ['h'] },
+  { id: 'd', nombre: 'día(s)', horas: 24, alias: ['d'] },
+  { id: 'w', nombre: 'semana(s)', horas: 24 * 7, alias: ['w', 's', 'sem'] },
+  { id: 'mes', nombre: 'mes(es)', horas: 24 * 30, alias: ['mes', 'mo'] },
+  { id: 'a', nombre: 'año(s)', horas: 24 * 365, alias: ['a', 'y', 'año', 'ano'] },
+]
+// Permanente: 5 años de precio (para cambiar, edite este número de horas)
+export const HORAS_PERMANENTE = 24 * 365 * 5
 let handler = async (m, { conn, text, usedPrefix, command, args }) => {
   if (!args[1]) throw `📌 Ejemplo: *${usedPrefix + command}* <ID> <cantidad>\nEjemplo: *${usedPrefix + command}* _01_ 5\n\n*${usedPrefix}shop* Para ver todos los *Items*`;
 
@@ -32,65 +42,51 @@ let handler = async (m, { conn, text, usedPrefix, command, args }) => {
       m.reply(`❎ No tienes suficientes Coins para comprar *${count}* 💎`, null, fwc);
     }
   } else if (option === '02') {
-    let count = 0;
-    let unit = '';
+    const raw = String(input).toLowerCase()
+    const permanente = /^(perm|permanente|vitalicio|lifetime)$/.test(raw)
+    let plan = null, count = 1
+    if (!permanente) {
+      const mt = raw.match(/^(\d+)(h|d|w|s|sem|mes|mo|a|y|año|ano)$/)
+      plan = mt ? PLANES_PREMIUM.find(p => p.alias.includes(mt[2])) : null
+      count = mt ? parseInt(mt[1]) : 0
+      if (!plan || !(count >= 1)) throw `✳️ Tiempo inválido.
 
-    if (input.endsWith('h')) {
-      count = parseInt(input.slice(0, -1));
-      unit = 'horas';
-    } else if (input.endsWith('d')) {
-      count = parseInt(input.slice(0, -1));
-      unit = 'días';
-    } else {
-      throw `✳️ ${mssg.noTime}
+*Ejemplos:*
+${usedPrefix + command} 02 5h
+${usedPrefix + command} 02 3d
+${usedPrefix + command} 02 1w
+${usedPrefix + command} 02 1mes
+${usedPrefix + command} 02 1a
+${usedPrefix + command} 02 perm
 
-*Ejemplo:*
-${usedPrefix + command} <ID> <cantidad>
-${usedPrefix + command} 02 4d
-
-h = Hora
-d = Dia
-`;
+h = hora · d = día · w = semana · mes = mes (30 días) · a = año · perm = permanente`
     }
 
-    if (!/^[1-9]\d*$/.test(count)) throw `✳️ La cantidad debe ser un número válido`;
-
-    let precioPremium = 0;
-
-    if (unit === 'horas') {
-      precioPremium = precioPremiumHora * count;
-    } else if (unit === 'días') {
-      precioPremium = precioPremiumDia * count;
-    }
+    const horas = permanente ? HORAS_PERMANENTE : plan.horas * count
+    const precioPremium = horas * PRECIO_PREMIUM_HORA
 
     if (user.diamond >= precioPremium) {
-      user.diamond -= precioPremium;
-      let horas = 0;
-
-      if (unit === 'horas') {
-        horas = count * 3600000;
-      } else if (unit === 'días') {
-        horas = count * 86400000;
-      }
-
-      const now = new Date() * 1;
-
-      if (now < user.premiumTime) {
-        user.premiumTime += horas;
+      user.diamond -= precioPremium
+      const now = Date.now()
+      if (permanente) {
+        user.premiumTime = -1
+      } else if (user.premiumTime === -1) {
+        // ya es permanente: no se rebaja
+      } else if (now < user.premiumTime) {
+        user.premiumTime += horas * HORA_MS
       } else {
-        user.premiumTime = now + horas;
+        user.premiumTime = now + horas * HORA_MS
       }
-
-      user.prem = true;
+      user.prem = true
 
       m.reply(`
 ┌─「 *COMPROBANTE* 」
 ‣ *Comprado:* Premium
-‣ *Cantidad:* ${count} ${unit}
-‣ *Gastado:* -${precioPremium} 💎
-└──────────────`, null, fwc);
+‣ *Cantidad:* ${permanente ? 'Permanente' : `${count} ${plan.nombre}`}
+‣ *Gastado:* -${precioPremium.toLocaleString()} 💎
+└──────────────`, null, fwc)
     } else {
-      m.reply(`❎ No tienes sufucientes Diamantes para comprar ${count} ${unit} de Premium`, null, fwc);
+      m.reply(`❎ No tienes suficientes Diamantes para comprar ${permanente ? 'Premium permanente' : `${count} ${plan.nombre} de Premium`} (cuesta ${precioPremium.toLocaleString()} 💎).`, null, fwc)
     }
   } else {
     throw `✳️ Ese ítem no existe:\n\n*${usedPrefix}shop* para ver los itens disponibles`;
