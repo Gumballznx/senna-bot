@@ -220,27 +220,43 @@ let handler = async (m, { conn, args, text, usedPrefix, command, isOwner }) => {
             // sem acesso ao WhatsApp: mostra o banco, avisando que pode estar desatualizado
             if (noBanco.length === 0) return m.reply(`ℹ️ No hay registros de grupos en la base de datos.`)
             let t = `⚠️ No pude consultar a WhatsApp; esta lista es de la *base de datos* y puede incluir grupos donde ya no estoy. (Total: ${noBanco.length})\n\n`
-            noBanco.forEach((jid, i) => { t += `${i + 1}. \`${jid}\`\n   *Estado:* ${estadoDe(global.db.data.chats[jid])}\n\n` })
+            noBanco.forEach((jid, i) => { t += `${i + 1}. \`${jid}\`${isRestrict ? `\n   *Estado:* ${estadoDe(global.db.data.chats[jid])}` : ""}\n\n` })
             return m.reply(t.trim())
         }
+
+        // O "Estado" (Permanente / Sin alquiler...) só faz sentido com o MODO ALUGUEL ligado (".on aluguel"): é ele que bloqueia
+        // o bot nos grupos sem licença. Com o modo desligado o bot funciona em todos os grupos, e mostrar "Sin alquiler"
+        // só confunde. Também separa as COMUNIDADES (o contêiner e o grupo de avisos dela), que não são grupos de conversa.
+        const linhaEstado = (jid) => isRestrict ? `\n   *Estado:* ${estadoDe(global.db.data.chats[jid])}` : ''
+        const cabecalho = isRestrict
+            ? `🔑 Modo alquiler: *activado*. Para desactivarlo: *${usedPrefix}off aluguel*\n\n`
+            : `ℹ️ Modo alquiler: *desactivado* (el bot funciona en todos los grupos). Para activarlo: *${usedPrefix}on aluguel*\n\n`
+        const ehComunidade = (g) => !!(g?.isCommunity || g?.isCommunityAnnounce)
+        const tipoComunidade = (g) => g?.isCommunity ? 'Comunidad' : 'Anuncios de comunidad'
 
         const jidsVivos = Object.keys(vivos)
+        const jidsGrupos = jidsVivos.filter(jid => !ehComunidade(vivos[jid]))
+        const jidsComunidades = jidsVivos.filter(jid => ehComunidade(vivos[jid]))
         const antiguos = noBanco.filter(jid => !vivos[jid])
         if (!verTodos) {
-            if (jidsVivos.length === 0) return m.reply(`ℹ️ No estoy en ningún grupo.`)
-            let t = `👥 *GRUPOS EN LOS QUE ESTOY AHORA:* (Total: ${jidsVivos.length})\n\n`
-            jidsVivos.forEach((jid, i) => {
+            if (jidsGrupos.length === 0) return m.reply(`ℹ️ No estoy en ningún grupo.`)
+            let t = `👥 *GRUPOS EN LOS QUE ESTOY AHORA:* (Total: ${jidsGrupos.length})\n${cabecalho}`
+            jidsGrupos.forEach((jid, i) => {
                 const g = vivos[jid]
-                t += `${i + 1}. *Nombre:* ${g.subject || 'Sin nombre'}\n   *Miembros:* ${g.participants?.length ?? '?'}\n   *JID:* \`${jid}\`\n   *Estado:* ${estadoDe(global.db.data.chats[jid])}\n\n`
+                t += `${i + 1}. *Nombre:* ${g.subject || 'Sin nombre'}\n   *Miembros:* ${g.participants?.length ?? '?'}\n   *JID:* \`${jid}\`${linhaEstado(jid)}\n\n`
             })
-            if (antiguos.length) t += `_${antiguos.length} registros antiguos en la base de datos (grupos donde ya no estoy). Usa ${usedPrefix}listargrupos todos para verlos._`
+            const notas = []
+            if (jidsComunidades.length) notas.push(`${jidsComunidades.length} comunidad(es)/anuncios no se cuentan como grupos`)
+            if (antiguos.length) notas.push(`${antiguos.length} registros antiguos en la base de datos (grupos donde ya no estoy)`)
+            if (notas.length) t += `_${notas.join(' · ')}. Usa ${usedPrefix}listargrupos todos para verlos._`
             return m.reply(t.trim())
         }
 
-        let t = `🗂️ *GRUPOS EN LA BASE DE DATOS:* (Total: ${noBanco.length} | Activos ahora: ${noBanco.length - antiguos.length})\n\n`
+        let t = `🗂️ *GRUPOS EN LA BASE DE DATOS:* (Total: ${noBanco.length} | Activos ahora: ${noBanco.length - antiguos.length})\n${cabecalho}`
         noBanco.forEach((jid, i) => {
             const g = vivos[jid]
-            t += `${i + 1}. *Nombre:* ${g ? (g.subject || 'Sin nombre') : 'Ya no estoy'}\n   *JID:* \`${jid}\`\n   *Estado:* ${estadoDe(global.db.data.chats[jid])}\n\n`
+            const nome = g ? `${g.subject || 'Sin nombre'}${ehComunidade(g) ? ` _(${tipoComunidade(g)})_` : ''}` : 'Ya no estoy'
+            t += `${i + 1}. *Nombre:* ${nome}\n   *JID:* \`${jid}\`${linhaEstado(jid)}\n\n`
         })
         m.reply(t.trim())
     }
